@@ -1,57 +1,645 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101722"><meta name="referrer" content="no-referrer"><title>NFC · Журнал партнёров</title>
+<!doctype html>
+<html lang="ru" data-storage="shared">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f5f4f9">
+<title>Журнал NFC</title>
 <style>
-:root{color-scheme:dark;--bg:#0e1420;--card:#182131;--line:#303d53;--muted:#a9b5ca;--ink:#f4f7fc;--accent:#a9c8ff;--green:#99e5c1;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#23324d,transparent 65%),var(--bg);color:var(--ink);min-height:100svh}button,input,select,textarea{font:inherit}button{cursor:pointer;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:11px 15px;background:#243149;color:var(--ink);font-weight:600}button:hover{border-color:#8faed9}button:disabled{opacity:.5;cursor:wait}.primary{background:var(--accent);border-color:var(--accent);color:#15213a}.ghost{background:transparent}.danger{color:#ffb6b6}a{color:var(--accent)}input,select,textarea{width:100%;min-height:48px;color:var(--ink);background:#101827;border:1px solid #43516b;padding:12px;border-radius:11px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #a9c8ff22}input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:#a9c8ff;flex-shrink:0}select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23a9b5ca' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center;padding-right:36px}label{display:block;font-size:.875rem;color:#c6d1e4}label>input,label>select,label>textarea{margin-top:7px}.check{display:flex;align-items:center;gap:10px;font-size:.875rem;line-height:1.5;margin:16px 0}.check input{margin:0}.wrap{max-width:1120px;padding:28px 20px 70px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}.eyebrow{font-size:.75rem;letter-spacing:.13em;color:var(--accent);font-weight:700}h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.04em;margin:7px 0}h2{font-size:22px;letter-spacing:-.02em;margin:0}h3{font-size:17px;margin:0 0 16px}.sub{color:var(--muted);font-size:.875rem;line-height:1.6;margin:6px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;margin-top:18px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:#192438;border:1px solid #33425c;border-radius:16px;padding:19px 16px}.stat span{font-size:.875rem;color:var(--muted)}.stat strong{font-size:24px;display:block;margin-top:10px;overflow-wrap:anywhere;letter-spacing:-.03em}.toolbar{display:flex;gap:12px;align-items:center;margin-bottom:18px}.toolbar h2{flex:1}.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:20px}.entries{display:grid;grid-template-columns:1fr 1fr;gap:16px}.entry{background:#111b2b;border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}.entry-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.entry h3{margin:0 0 4px;overflow-wrap:anywhere;font-size:18px}.pill{font-size:.75rem;color:#b9d1ff;background:#293b57;border-radius:100px;padding:5px 9px;white-space:nowrap}.pill.sold{color:#b4edcf;background:#1f4339}.parts{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid var(--line);padding-top:16px;margin-top:16px}.parts small,.payout small{display:block;color:var(--muted);font-size:.8125rem;margin-bottom:4px}.parts strong{font-size:19px}.payout{margin-top:18px;padding:15px;background:#1d293d;border-radius:12px}.rows{display:grid;gap:11px}.row{display:flex;justify-content:space-between;gap:16px;font-size:.875rem}.row strong{white-space:nowrap}.total{border-top:1px solid #41516d;padding-top:12px;color:#c0dcff}.entry .actions{margin-top:16px}.entry .actions button{flex:1;font-size:.875rem}.empty{text-align:center;padding:44px 20px;color:var(--muted);grid-column:1/-1}.empty strong{display:block;color:var(--ink);font-size:20px;margin-bottom:10px}details summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:15px;font-weight:650;font-size:18px}summary::-webkit-details-marker{display:none}summary::after{content:'＋';color:var(--accent)}details[open]>summary::after{content:'−'}details[open]>summary{padding-bottom:20px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.calc-result{margin:18px 0;padding:20px;background:#101827;border:1px solid var(--line);border-radius:14px}.calc-result>strong{font-size:28px;display:block;margin-top:6px;overflow-wrap:anywhere}.calc-result>small{color:var(--muted)}.calc-result .rows{margin-top:18px}.calc-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.calc-pad button{font-size:20px;padding:13px}.calc-screen{text-align:right;font-size:28px;min-height:58px}.info-lines{display:grid;gap:14px;color:#d4deed;font-size:.9375rem;line-height:1.65}.note{font-size:.8125rem;color:var(--muted);line-height:1.6}.sync{font-size:.8125rem;color:var(--muted);min-height:22px}.sync.error{color:#ffc1ba}.statusbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#d3e2fd;color:#14213a;box-shadow:0 10px 40px #0007;border-radius:13px;padding:14px 20px;max-width:calc(100% - 32px);width:max-content;z-index:10;font-size:.875rem;line-height:1.5}.toast[hidden]{display:none}dialog{border:1px solid #43516b;border-radius:22px;background:#182131;color:var(--ink);padding:0;width:min(680px,calc(100% - 24px));max-height:92svh}dialog::backdrop{background:#050a14cf}.dialog-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--line)}.dialog-head button{padding:8px 14px}.form-section{padding:22px 24px;border-bottom:1px solid var(--line)}.form-section h3{color:#b9d1ff}.form-footer{padding:20px 24px;display:flex;gap:10px;position:sticky;bottom:0;background:#182131;border-top:1px solid var(--line)}.form-footer button{flex:1}.form-error{color:#ffb7b7;margin:12px 0 0;font-size:.875rem;line-height:1.5}.auth{max-width:460px;margin:15vh auto;padding:24px}.auth p{line-height:1.6;color:var(--muted)}[hidden]{display:none!important}.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.auth input{margin:12px 0}.icon{width:44px;height:44px;display:grid;place-items:center;background:#a9c8ff;color:#15213a;font-weight:800;border-radius:14px;letter-spacing:-.06em;font-size:15px}header .brand{display:flex;gap:12px;align-items:center}.author{color:var(--muted);font-size:.8125rem}.paid{color:var(--green)}
-@media(max-width:700px){.wrap{padding:20px 14px 50px}header{align-items:flex-start;flex-direction:column;gap:12px}header .actions{width:100%}header .actions button{flex:1;font-size:.875rem}.stats{grid-template-columns:1fr 1fr}.stat{padding:16px 14px}.stat strong{font-size:22px}.entries{grid-template-columns:1fr}.panel{padding:19px 16px;border-radius:18px}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.grid2{grid-template-columns:1fr}.form-section{padding:20px}.form-section .grid2{gap:14px}.toolbar{align-items:flex-start;flex-wrap:wrap}.toolbar h2{font-size:21px;padding-top:8px}.toolbar button{font-size:.875rem}.entry{padding:18px}.dialog-head{padding:18px 20px}.calculator-layout{grid-template-columns:1fr}.sync{max-width:230px}.info-lines{font-size:.875rem}}
-</style></head><body>
-<section id="auth" class="auth panel" hidden><div class="eyebrow">NFC · ПАРТНЁРЫ</div><h1>Ваш общий журнал</h1><p>Открой персональную ссылку, которую вы используете с партнёром. Если ключ доступа указан отдельно — введи его ниже.</p><form id="auth-form"><label>Ключ доступа<input id="access-input" type="password" autocomplete="off" required></label><button class="primary" style="width:100%">Открыть журнал</button></form></section>
-<main class="wrap" id="app" hidden>
-<header><div class="brand"><div class="icon">NFC</div><div><div class="eyebrow">ЮРЕЦ & ИВАН</div><h1>Журнал партнёров</h1><div class="sub">Закупы, продажи и выплаты в одном месте</div></div></div><div class="actions"><button id="share" class="ghost">Ссылка для партнёра</button><button id="export" class="ghost">Выгрузить JSON</button></div></header>
-<section class="stats" aria-label="Итоги журнала"><div class="stat"><span>Закуплено</span><strong id="stat-cost">—</strong></div><div class="stat"><span>Выручка</span><strong id="stat-revenue">—</strong></div><div class="stat"><span>Чистая маржа</span><strong id="stat-profit">—</strong></div><div class="stat"><span>Продаж</span><strong id="stat-count">—</strong></div></section>
-<div class="statusbar"><div id="sync" class="sync" role="status">Подключаем общий журнал…</div><button id="refresh" class="ghost">Обновить</button></div>
-<section class="panel"><div class="toolbar"><h2>Дневник продаж</h2><button class="primary" id="new">＋ Добавить запись</button></div><div class="filters"><input id="search" type="search" placeholder="Поиск по точке или материалу" aria-label="Поиск"><select id="filter-state" aria-label="Статус"><option value="all">Все записи</option><option value="stock">В закупе</option><option value="sold">Продано</option><option value="archive">Архив</option></select><select id="filter-seller" aria-label="Продавец"><option value="all">Любой продавец</option><option>Иван</option><option>Юрец</option></select></div><div class="entries" id="entries"></div></section>
-<details class="panel" id="payout-calc"><summary>Калькулятор выплат</summary><p class="sub">Введи выручку и стоимость закупа. Доли считаются только от чистой маржи.</p><div class="grid2"><label>Итоговая сумма продажи, ₽<input id="calc-sale" inputmode="decimal" placeholder="Например, 2 500"></label><label>Сумма закупа, ₽<input id="calc-cost" inputmode="decimal" placeholder="Например, 800"></label><label>Кто продал<select id="calc-seller"><option>Иван</option><option>Юрец</option></select></label></div><label class="check"><input type="checkbox" id="calc-return">Прибавить закуп к доле 25%</label><div class="calc-result"><small>Чистая маржа</small><strong id="calc-profit">—</strong><div class="rows"><div class="row"><span id="calc-label75">Иван · 75%</span><strong id="calc-75">—</strong></div><div class="row"><span id="calc-label25">Юрец · 25%</span><strong id="calc-25">—</strong></div><div class="row"><span>Возврат закупа</span><strong id="calc-back">—</strong></div><div class="row total" id="calc-return-row" hidden><span>25% + закуп</span><strong id="calc-total25">—</strong></div></div></div><button id="copy-payout">Скопировать расчёт</button><p class="form-error" id="calc-error" role="status"></p><details class="panel" style="background:#111a29"><summary>Обычный калькулятор</summary><input class="calc-screen" id="screen" inputmode="decimal" aria-label="Выражение калькулятора" placeholder="0"><div class="calc-pad" id="pad"></div></details></details>
-<details class="panel"><summary>Общая информация</summary><div class="info-lines"><div><strong>Иван — 75%, Юрец — 25%.</strong><br>Если продал Юрец: Юрец — 75%, Иван — 25%.</div><div>Доли считаются от маржи: <strong>продажа − закуп</strong>.<br>Стоимость закупа возвращается отдельно.</div><div><strong>2ГИС / Яндекс · обычные</strong><br>1 штука — <strong>1 500 ₽</strong><br>Пара — <strong>2 500 ₽</strong></div><div class="note">Материал можно указать своим текстом. Каталог NFC-карт дополним позже.</div></div></details>
-<p class="note" style="text-align:center;margin-top:24px">Общий журнал для двоих · записи сохраняются после нажатия «Сохранить»</p>
+:root{color-scheme:light;--bg:#f5f4f9;--paper:#fff;--ink:#221c34;--muted:#665e77;--line:#e6e1ef;--accent:#6040c3;--soft:#f0eaff;--dark:#28203c;font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit}
+button,summary{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid #8a67eb;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{width:min(1100px,100% - 48px);margin-inline:auto}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.bar{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{font-weight:750;display:flex;align-items:center;gap:10px;white-space:nowrap;letter-spacing:-.02em}
+.mark{display:grid;place-items:center;background:var(--accent);color:white;width:37px;height:37px;border-radius:11px;font-size:12px;letter-spacing:.03em}
+nav{display:flex;gap:6px;align-items:center}
+nav a{text-decoration:none;border-radius:8px;padding:8px 11px;color:var(--muted);font-size:.875rem;font-weight:650}
+nav a:first-child,nav a:hover{color:var(--accent);background:var(--soft)}
+main{padding:34px 0 42px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2rem,5vw,3rem);line-height:1.12;letter-spacing:-.055em}
+h2{font-size:1.35rem;letter-spacing:-.035em;line-height:1.25}
+h3{font-size:1.05rem;letter-spacing:-.02em}
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
+.intro p{color:var(--muted);margin-top:7px}
+.state{display:flex;align-items:center;gap:7px;font-size:.875rem;color:var(--muted)}
+.state:before{content:"";width:8px;height:8px;border-radius:50%;background:#a98fcf;flex:none}
+.state[data-mode="online"]:before{background:#268260}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 16px}
+.metric,.card,.reference{background:var(--paper);border:1px solid var(--line);border-radius:16px}
+.metric{padding:15px 19px;display:grid;gap:3px}
+.metric:last-child{background:var(--soft);border-color:#e4d9ff}
+.metric span{font-size:.875rem;color:var(--muted)}
+.metric strong{font-size:clamp(1rem,3vw,1.55rem);line-height:1.25;letter-spacing:-.035em;overflow-wrap:anywhere}
+.reference{margin-bottom:18px}
+details>summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+summary{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:13px 17px;font-weight:660}
+summary::after{content:"";width:8px;height:8px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 3px 4px 0}
+details[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.ref-body{padding:0 17px 15px;display:grid;gap:4px;color:var(--muted)}
+.workspace{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{padding:19px;min-width:0}
+.card>p,.entry-head p{color:var(--muted);font-size:.9rem;margin-top:5px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields .wide{grid-column:1/-1}
+.group{margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
+.group h3{margin-bottom:9px}
+label:not(.check){display:grid;gap:4px;color:var(--muted);font-size:.875rem;font-weight:600;min-width:0}
+input:not([type=checkbox]),select{border:1px solid #dcd5e8;border-radius:9px;background:#fcfbfe;color:var(--ink);height:43px;padding:6px 10px;width:100%;min-width:0;font-size:16px}
+input[type=date]{min-inline-size:0;max-inline-size:100%}
+select{appearance:none;padding-right:25px;background-image:linear-gradient(45deg,transparent 50%,#665e77 50%),linear-gradient(135deg,#665e77 50%,transparent 50%);background-position:calc(100% - 14px) 18px,calc(100% - 9px) 18px;background-size:5px 5px;background-repeat:no-repeat}
+::placeholder{color:#797185;opacity:1}
+.payout{background:var(--dark);color:white;border-color:transparent}
+.payout>p,.payout label:not(.check),.payout .line span{color:#dbd1ed}
+.payout .fields{margin-top:13px}
+.payout input:not([type=checkbox]),.payout select{background-color:#392f50;color:#fff;border-color:#5a4c73}
+.payout select{background-image:linear-gradient(45deg,transparent 50%,#dbd1ed 50%),linear-gradient(135deg,#dbd1ed 50%,transparent 50%)}
+.payout ::placeholder{color:#c3b6d6}
+.result{display:grid;gap:6px;margin-top:12px;border-top:1px solid #514465;padding-top:9px}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.9rem}
+.line output{font-weight:730;text-align:right;overflow-wrap:anywhere}
+.line.major{font-size:1rem;margin-bottom:3px}
+.line.major output{color:#d8c5ff;font-size:1.25rem}
+.check{display:flex;align-items:flex-start;gap:9px;margin:11px 0;color:#f0e8fa;font-size:.875rem}
+.check input{width:18px;height:18px;margin:2px 0 0;accent-color:#c3adff;flex:none}
+.mini{border-radius:10px;border:1px solid #5a4c73;margin-top:12px}
+.mini summary{padding:9px 11px;font-size:.875rem}
+.calc-body{display:grid;gap:8px;padding:0 10px 10px}
+.calc-readout{display:block;border-radius:8px;background:#1f182f;padding:8px 10px;text-align:right;min-height:42px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.keys button{border:0;border-radius:7px;background:#453857;color:#fff;min-height:40px}
+.keys button:last-child{background:#cbbaff;color:#221c34;font-weight:750}
+.keys button:active{filter:brightness(1.25)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.btn{border:1px solid transparent;border-radius:9px;padding:8px 14px;min-height:41px;font-weight:650;background:var(--soft);color:var(--accent)}
+.btn:hover{filter:brightness(.96)}
+.btn:disabled{opacity:.55;cursor:default}
+.primary{background:var(--accent);color:white}
+.message{margin-top:9px;color:var(--muted);font-size:.875rem}
+.message[data-error="true"]{color:#9e243b}
+.journal{margin-top:17px}
+.entry-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.entries{display:grid;gap:9px;margin-top:12px}
+.empty{padding:13px 0;color:var(--muted);font-size:.9rem}
+.record{border:1px solid var(--line);border-radius:12px}
+.record summary{padding:10px 12px}
+.record-title{display:grid;gap:1px;flex:1;min-width:0;overflow-wrap:anywhere}
+.record-title small{font-weight:400;color:var(--muted);font-size:.875rem}
+.record-amount{font-size:.9rem;text-align:right}
+.record-body{padding:0 12px 12px;color:var(--muted);overflow-wrap:anywhere}
+.record-body .actions{margin-top:10px}
+@media(max-width:720px){
+.wrap{width:calc(100% - 28px)}
+main{padding-top:23px}
+.bar{min-height:58px}
+.mark{width:32px;height:32px}
+nav a{padding:6px 7px}
+.intro{align-items:flex-start;flex-direction:column;gap:8px;margin-bottom:13px}
+.metrics{gap:7px;margin-bottom:11px}
+.metric{padding:10px 8px;border-radius:11px}
+.reference{margin-bottom:12px}
+.workspace{display:flex;flex-direction:column;gap:12px}
+.workspace>.card{width:100%}
+.card{padding:14px}
+.save-panel{margin-top:0}
+.fields{gap:9px}
+.journal{margin-top:12px}
+}
+@media(min-width:721px){.save-panel{grid-column:1/-1}.save-panel .actions{margin:0}}
+@media(max-width:355px){.bar{flex-wrap:wrap;padding:6px 0}.fields{grid-template-columns:1fr}}
+.access-card{width:min(440px,calc(100% - 28px));margin:12vh auto 0}
+.access-card form{display:grid;gap:12px;margin-top:16px}
+.access-card .message{margin:0}
+.share-link{margin-top:10px}
+</style>
+</head>
+<body>
+<section class="card access-card" id="accessPanel" hidden aria-labelledby="accessTitle">
+<h1 id="accessTitle">Журнал NFC</h1>
+<p>Введи ключ доступа или открой полную ссылку, которой вы пользуетесь с партнёром.</p>
+<form id="accessForm">
+<label>Ключ доступа<input type="password" id="accessInput" required autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+<button class="btn primary" type="submit">Открыть журнал</button>
+<p class="message" id="accessMessage" role="status" data-error="true" hidden></p>
+</form>
+</section>
+<header id="siteHeader" hidden><div class="wrap bar"><div class="brand"><span class="mark" aria-hidden="true">NFC</span>Журнал NFC</div><nav aria-label="Разделы"><a href="#entry">Новая запись</a><a href="#journal">Журнал</a></nav></div></header>
+<main class="wrap" id="journalApp" hidden>
+<div class="intro"><div><h1>Журнал продаж</h1><p>Закупки, продажи и выплаты партнёрам</p></div><div class="state" id="connection" role="status">Подключение…</div></div>
+<section class="metrics" aria-label="Итоги по всем записям">
+<div class="metric"><span>Продажи</span><strong id="totalSales">0 ₽</strong></div>
+<div class="metric"><span>Закупы</span><strong id="totalCost">0 ₽</strong></div>
+<div class="metric"><span>Чистая маржа</span><strong id="totalMargin">0 ₽</strong></div>
+</section>
+<details class="reference"><summary>Цены и доли партнёров</summary><div class="ref-body"><p>Иван — 75%, Юрец — 25%. Если продаёт Юрец, доли меняются местами.</p><p>Обычные NFC для 2ГИС или Яндекса — <strong>1 500 ₽ за штуку</strong> или <strong>2 500 ₽ за пару</strong>.</p></div></details>
+<form class="workspace" id="entry">
+<section class="card" aria-labelledby="entryTitle">
+<h2 id="entryTitle">Новая запись</h2>
+<p>Можно сохранить закуп и внести продажу позже.</p>
+<div class="group"><h3>Закуп</h3><div class="fields">
+<label>Дата закупа<input name="purchaseDate" type="date" required></label>
+<label>Сумма закупа, ₽<input name="cost" type="text" inputmode="decimal" placeholder="0,00" required maxlength="18"></label>
+<label>Тип предприятия<input name="business" placeholder="Например, ИП" required maxlength="60"></label>
+<label>Торговая точка<input name="outlet" placeholder="Название" required maxlength="120"></label>
+<label class="wide">Материал<input name="material" list="materials" placeholder="Например, NFC для 2ГИС" required maxlength="120"></label>
+<datalist id="materials"><option value="NFC для 2ГИС"><option value="NFC для Яндекса"><option value="Пара NFC для 2ГИС и Яндекса"></datalist>
+</div></div>
+<div class="group"><h3>Продажа</h3><div class="fields">
+<label>Дата продажи<input name="saleDate" type="date"></label>
+<label>Сумма продажи, ₽<input name="sale" type="text" inputmode="decimal" placeholder="0,00" maxlength="18"></label>
+</div></div>
+</section>
+<section class="card payout" aria-labelledby="payoutTitle">
+<h2 id="payoutTitle">Выплата</h2>
+<p>Расчёт обновляется при вводе сумм.</p>
+<div class="fields">
+<label>Кто продал<select name="seller"><option value="ivan">Иван</option><option value="yurets">Юрец</option></select></label>
+<label>Расчёт выплат<select id="calcMode"><option value="entry">По записи</option><option value="manual">Вручную</option></select></label>
+</div>
+<div class="fields" id="manualFields" hidden>
+<label>Итоговая сумма, ₽<input id="manualSale" inputmode="decimal" placeholder="0,00" maxlength="18"></label>
+<label>Сумма закупа, ₽<input id="manualCost" inputmode="decimal" placeholder="0,00" maxlength="18"></label>
+</div>
+<div class="result" aria-live="polite">
+<div class="line major"><span>Чистая маржа</span><output id="margin">—</output></div>
+<div class="line"><span id="labelHigh">Иван · 75%</span><output id="high">—</output></div>
+<div class="line"><span id="labelLow">Юрец · 25%</span><output id="low">—</output></div>
+<div class="line"><span id="labelReturn">Возврат закупа</span><output id="returned">—</output></div>
+</div>
+<label class="check"><input name="returnCost" type="checkbox"><span>Добавить сумму закупа к выплате с долей 25%</span></label>
+<details class="mini"><summary>Обычный калькулятор</summary><div class="calc-body">
+<output class="calc-readout" id="calcDisplay" aria-live="polite">0</output>
+<div class="keys" id="calcKeys" aria-label="Клавиши калькулятора">
+<button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button><button type="button" data-key="/" aria-label="Разделить">÷</button>
+<button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button><button type="button" data-key="*" aria-label="Умножить">×</button>
+<button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button><button type="button" data-key="-" aria-label="Вычесть">−</button>
+<button type="button" data-key="0">0</button><button type="button" data-key=".">,</button><button type="button" data-key="back" aria-label="Удалить символ">⌫</button><button type="button" data-key="+" aria-label="Прибавить">+</button>
+<button type="button" data-key="clear" style="grid-column:span 2" aria-label="Очистить">Сброс</button><button type="button" data-key="=" style="grid-column:span 2" aria-label="Равно">=</button>
+</div></div></details>
+</section>
+<div class="save-panel">
+<div class="actions"><button type="submit" class="btn primary" id="save">Сохранить запись</button><button type="button" class="btn" id="cancel" hidden>Отменить правку</button></div>
+<p class="message" id="formMessage" role="status" hidden></p>
+</div>
+</form>
+<section class="card journal" id="journal" aria-labelledby="journalTitle">
+<div class="entry-head"><div><h2 id="journalTitle">Все записи</h2><p id="entryCount"></p></div><button class="btn" id="refresh" type="button">Обновить</button></div>
+<div class="entries" id="records"></div>
+<div class="actions"><button class="btn" id="share" type="button">Ссылка для партнёра</button></div>
+<label class="share-link" id="sharePanel" hidden>Ссылка для партнёра<input id="shareUrl" readonly></label>
+<p class="message" id="shareMessage" role="status" hidden></p>
+</section>
 </main>
-<dialog id="editor"><div class="dialog-head"><h2 id="editor-title">Новая запись</h2><button type="button" id="close-editor" aria-label="Закрыть">✕</button></div><form id="entry-form"><section class="form-section"><h3>Закуп</h3><div class="grid2"><label>Дата закупа<input name="purchaseDate" type="date" required></label><label>Сумма закупа, ₽<input name="cost" inputmode="decimal" required placeholder="Стоимость материала"></label><label>Тип предприятия<input name="businessType" list="business-types" maxlength="60" placeholder="Например, ИП / кофейня"></label><label>Название торговой точки<input name="outlet" required maxlength="200" placeholder="Например, Кофе на углу"></label><label>Материал / NFC-карта<input name="material" list="materials" required maxlength="200" placeholder="Выбери или впиши свой"></label><label>Количество<input name="quantity" type="number" min="1" max="100000" step="1" value="1" required></label></div></section><section class="form-section"><h3>Продажа</h3><p class="note">Если ещё не продали, оставь дату и сумму пустыми.</p><div class="grid2"><label>Дата продажи<input name="saleDate" type="date"></label><label>Сумма продажи, ₽<input name="revenue" inputmode="decimal" placeholder="Например, 1 500"></label><label>Продавец<select name="seller"><option>Иван</option><option>Юрец</option></select></label></div></section><section class="form-section"><h3>Выплата</h3><div class="rows" id="form-payout"></div><label class="check"><input name="returnCost" type="checkbox">Прибавить возврат закупа к доле 25%</label><label>Примечание<textarea name="note" rows="2" maxlength="1000" placeholder="Что важно запомнить"></textarea></label><p class="form-error" id="form-error" role="alert"></p></section><div class="form-footer"><button type="button" id="cancel-editor">Отмена</button><button class="primary" id="save">Сохранить</button></div></form></dialog>
-<datalist id="business-types"><option>ИП</option><option>ООО</option><option>Кофейня</option><option>Магазин</option><option>Салон</option><option>Кафе</option></datalist><datalist id="materials"><option>Яндекс · обычная</option><option>2ГИС · обычная</option><option>Яндекс + 2ГИС · пара</option><option>NFC · расширенная</option></datalist>
-<div class="toast" id="toast" role="status" hidden></div>
 <script>
-'use strict';
-const API='https://nfc-partners-journal.amidamaryssss.chatgpt.site/api/journal';
-const $=s=>document.querySelector(s),form=$('#entry-form');let key='',records=[],editing=null,busy=false,loaded=false,lastCalc=null;
-const money=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:n%100?2:0}).format(n/100);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function cents(value,optional=false){const raw=String(value??'').trim();if(!raw){if(optional)return null;throw Error('Введи сумму');}let s=raw.replace(/[\s\u00a0\u202f]/g,'');if(/^\d{1,3}(?:,\d{3})+$/.test(s))s=s.replace(/,/g,'');else s=s.replace(',','.');if(!/^\d+(?:\.\d{1,2})?$/.test(s))throw Error('Введи сумму с точностью до копеек');const [w,f='']=s.split('.');const n=Number(w)*100+Number(f.padEnd(2,'0'));if(!Number.isSafeInteger(n)||n>100000000000)throw Error('Слишком большая сумма');return n;}
-function split(revenue,cost,seller){const profit=revenue-cost;const share75=profit<0?-Math.round(-profit*75/100):Math.round(profit*75/100);return {profit,share75,share25:profit-share75,cost,who75:seller,who25:seller==='Иван'?'Юрец':'Иван'};}
-function payoutRows(p,add){return `<div class="row"><span>Чистая маржа</span><strong>${money(p.profit)}</strong></div><div class="row"><span>${p.who75} · 75%</span><strong>${money(p.share75)}</strong></div><div class="row"><span>${p.who25} · 25%</span><strong>${money(p.share25)}</strong></div><div class="row"><span>Возврат закупа</span><strong>${money(p.cost)}</strong></div>${add?`<div class="row total"><span>${p.who25} · 25% + закуп</span><strong>${money(p.share25+p.cost)}</strong></div>`:''}`;}
-let toastTimer;function toast(text){$('#toast').textContent=text;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,4500);}
-function sync(text,error=false){$('#sync').textContent=text;$('#sync').classList.toggle('error',error);}
-async function api(method='GET',body){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),20000);try{const res=await fetch(API,{method,headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:ctrl.signal,cache:'no-store'});const data=await res.json();if(!res.ok)throw Object.assign(Error(data.error||'Не удалось выполнить запрос'),{status:res.status});return data;}finally{clearTimeout(timer);}}
-async function refresh(quiet=false){if(busy)return;try{if(!quiet)sync('Обновляем журнал…');const data=await api();records=data.entries;loaded=true;render();sync('Синхронизировано · '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));}catch(e){if(e.status===401){$('#app').hidden=true;$('#auth').hidden=false;}sync('Нет связи · изменения не сохранены',true);if(!quiet)toast(e.message||'Нет связи с общим журналом');if(!loaded)$('#entries').innerHTML='<div class="empty"><strong>Журнал пока недоступен</strong>Проверь соединение и нажми «Обновить».</div>';}}
-function render(){const active=records.filter(r=>!r.deleted),sold=active.filter(r=>r.revenue!==null);$('#stat-cost').textContent=money(active.reduce((s,r)=>s+r.cost,0));$('#stat-revenue').textContent=money(sold.reduce((s,r)=>s+r.revenue,0));$('#stat-profit').textContent=money(sold.reduce((s,r)=>s+r.revenue-r.cost,0));$('#stat-count').textContent=String(sold.length);const q=$('#search').value.toLowerCase(),state=$('#filter-state').value,seller=$('#filter-seller').value;
-const list=records.filter(r=>(state==='archive'?r.deleted:!r.deleted)&&(state!=='stock'||r.revenue===null)&&(state!=='sold'||r.revenue!==null)&&(seller==='all'||r.seller===seller)&&[r.outlet,r.material,r.businessType,r.note].join(' ').toLowerCase().includes(q));
-$('#entries').innerHTML=list.length?list.map(r=>{const sold=r.revenue!==null,p=sold?split(r.revenue,r.cost,r.seller):null;return `<article class="entry"><div class="entry-head"><div><h3>${esc(r.outlet)}</h3><div class="author">${esc(r.businessType||'Тип не указан')}</div></div><span class="pill ${sold?'sold':''}">${r.deleted?'Архив':sold?'Продано':'В закупе'}</span></div><p class="sub">${esc(r.material)} · ${r.quantity} шт.</p><div class="parts"><div><small>Закуп · ${date(r.purchaseDate)}</small><strong>${money(r.cost)}</strong></div><div><small>Продажа${sold?' · '+date(r.saleDate):''}</small><strong>${sold?money(r.revenue):'—'}</strong></div></div>${p?`<div class="payout"><small>Выплата · продал ${esc(r.seller)}</small><div class="rows">${payoutRows(p,r.returnCost)}</div>${p.profit<0?'<p class="note">Продажа в убыток: доли отрицательные.</p>':''}</div>`:''}${r.note?`<p class="note">${esc(r.note)}</p>`:''}<div class="actions">${r.deleted?`<button data-restore="${r.id}">Восстановить</button>`:`<button data-edit="${r.id}">${sold?'Изменить':'Внести продажу'}</button>${p?`<button data-copy="${r.id}">Копировать выплату</button>`:''}<button class="ghost danger" data-archive="${r.id}" aria-label="В архив">В архив</button>`}</div></article>`;}).join(''):'<div class="empty"><strong>'+ (active.length||state==='archive'?'Ничего не найдено':'Начните с первого закупа')+'</strong>'+(active.length||state==='archive'?'Попробуй изменить фильтры.':'Добавь точку, материал и стоимость. Продажу можно внести позже.')+'</div>';}
-function date(s){return s?s.split('-').reverse().join('.'):'—';}
-function field(name){return form.elements.namedItem(name);}
-const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Yekaterinburg'}).format(new Date());
-function openEditor(id){editing=id?records.find(r=>r.id===id):null;form.reset();$('#form-error').textContent='';$('#editor-title').textContent=editing?'Изменить запись':'Новая запись';const r=editing||{purchaseDate:today(),cost:null,businessType:'ИП',outlet:'',material:'',quantity:1,saleDate:'',revenue:null,seller:'Иван',returnCost:false,note:''};for(const [k,v]of Object.entries(r)){const f=field(k);if(!f)continue;if(k==='returnCost')f.checked=v;else f.value=['cost','revenue'].includes(k)?v===null?'':String(v/100):v;}formPreview();$('#editor').showModal();}
-function readForm(){return {purchaseDate:field('purchaseDate').value,cost:cents(field('cost').value),businessType:field('businessType').value,outlet:field('outlet').value.trim(),material:field('material').value.trim(),quantity:Number(field('quantity').value),saleDate:field('saleDate').value,revenue:cents(field('revenue').value,true),seller:field('seller').value,returnCost:field('returnCost').checked,note:field('note').value};}
-function formPreview(){try{const c=cents(field('cost').value,true),r=cents(field('revenue').value,true);$('#form-payout').innerHTML=r===null||c===null?'<div class="note">Укажи закуп и сумму продажи, чтобы увидеть выплату.</div>':payoutRows(split(r,c,field('seller').value),field('returnCost').checked);}catch(e){$('#form-payout').innerHTML='<div class="note">'+esc(e.message)+'</div>';}}
-async function copy(text){try{await navigator.clipboard.writeText(text);toast('Скопировано');}catch{toast('Не удалось скопировать. Попробуй ещё раз.');}}
-function payoutText(p,add){return `Чистая маржа: ${money(p.profit)}\n${p.who75} · 75%: ${money(p.share75)}\n${p.who25} · 25%: ${money(p.share25)}\nВозврат закупа: ${money(p.cost)}`+(add?`\n${p.who25} · 25% + закуп: ${money(p.share25+p.cost)}`:'');}
-$('#new').onclick=()=>openEditor();$('#close-editor').onclick=$('#cancel-editor').onclick=()=>{if(!busy)$('#editor').close();};$('#editor').addEventListener('cancel',e=>{if(busy)e.preventDefault();});form.addEventListener('input',formPreview);
-form.onsubmit=async e=>{e.preventDefault();if(busy)return;$('#form-error').textContent='';try{const entry=readForm();if((entry.revenue===null)!==(entry.saleDate===''))throw Error('Для продажи заполни и дату, и сумму.');busy=true;$('#save').disabled=true;$('#save').textContent='Сохраняем…';await api(editing?'PUT':'POST',editing?{id:editing.id,version:editing.version,entry}:{entry});$('#editor').close();toast('Запись сохранена для вас обоих');}catch(err){$('#form-error').textContent=err.message||'Не удалось сохранить. Запись осталась в форме.';}finally{busy=false;$('#save').disabled=false;$('#save').textContent='Сохранить';await refresh(true);}};
-$('#entries').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.edit||b.dataset.archive||b.dataset.restore||b.dataset.copy;const r=records.find(r=>r.id===id);if(!r)return;if(b.dataset.edit)return openEditor(id);if(b.dataset.copy)return copy(payoutText(split(r.revenue,r.cost,r.seller),r.returnCost));if(busy)return;try{busy=true;b.disabled=true;await api('DELETE',{id:r.id,version:r.version,restore:!!b.dataset.restore});toast(b.dataset.restore?'Запись восстановлена':'Запись в архиве. Её можно восстановить через фильтр.');}catch(err){toast(err.message);}finally{busy=false;await refresh(true);}};
-for(const id of ['search','filter-state','filter-seller'])$('#'+id).addEventListener(id==='search'?'input':'change',render);$('#refresh').onclick=()=>refresh();
-function calc(){lastCalc=null;$('#calc-error').textContent='';const seller=$('#calc-seller').value;$('#calc-label75').textContent=seller+' · 75%';$('#calc-label25').textContent=(seller==='Иван'?'Юрец':'Иван')+' · 25%';$('#calc-return-row').hidden=!$('#calc-return').checked;try{const s=cents($('#calc-sale').value,true),c=cents($('#calc-cost').value,true);if(s===null||c===null){for(const id of ['profit','75','25','back','total25'])$('#calc-'+id).textContent='—';$('#copy-payout').disabled=true;return;}lastCalc=split(s,c,seller);$('#calc-profit').textContent=money(lastCalc.profit);$('#calc-75').textContent=money(lastCalc.share75);$('#calc-25').textContent=money(lastCalc.share25);$('#calc-back').textContent=money(c);$('#calc-total25').textContent=money(lastCalc.share25+c);$('#copy-payout').disabled=false;if(lastCalc.profit<0)$('#calc-error').textContent='Продажа в убыток: доли отрицательные.';}catch(e){$('#calc-error').textContent=e.message;$('#copy-payout').disabled=true;for(const id of ['profit','75','25','back','total25'])$('#calc-'+id).textContent='—';}}
-for(const id of ['calc-sale','calc-cost','calc-seller','calc-return'])$('#'+id).addEventListener('input',calc);$('#copy-payout').onclick=()=>lastCalc&&copy(payoutText(lastCalc,$('#calc-return').checked));calc();
-function arithmetic(expression){let s=expression.replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/\s/g,'');if(s.length>160)throw Error('Слишком длинное выражение');let i=0;function atom(){if(s[i]==='+'||s[i]==='-'){const sign=s[i++];const n=atom();return sign==='-'?-n:n;}let n;if(s[i]==='('){i++;n=sum();if(s[i++]!==')')throw Error('Проверь скобки');}else{const m=s.slice(i).match(/^(?:\d+(?:\.\d*)?|\.\d+)/);if(!m)throw Error('Проверь выражение');i+=m[0].length;n=Number(m[0]);}while(s[i]==='%'){n/=100;i++;}return n;}function product(){let n=atom();while(s[i]==='*'||s[i]==='/'){const op=s[i++],r=atom();if(op==='/'&&r===0)throw Error('Нельзя делить на ноль');n=op==='*'?n*r:n/r;}return n;}function sum(){let n=product();while(s[i]==='+'||s[i]==='-'){const op=s[i++],r=product();n=op==='+'?n+r:n-r;}return n;}const n=sum();if(i!==s.length||!Number.isFinite(n))throw Error('Проверь выражение');return Math.round((n+Number.EPSILON)*1e10)/1e10;}
-const keys=['C','(',')','⌫','7','8','9','÷','4','5','6','×','1','2','3','−','0',',','%','+','='];$('#pad').innerHTML=keys.map(k=>`<button type="button" ${k==='='?'class="primary" style="grid-column:1/-1"':''} data-key="${k}">${k}</button>`).join('');function equal(){try{$('#screen').value=String(arithmetic($('#screen').value)).replace('.',',');}catch(e){toast(e.message);}}$('#pad').onclick=e=>{const k=e.target.dataset.key;if(!k)return;const screen=$('#screen');if(k==='C')screen.value='';else if(k==='⌫')screen.value=screen.value.slice(0,-1);else if(k==='=')equal();else if(screen.value.length<160)screen.value+=k==='−'?'-':k;};$('#screen').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();equal();}};
-$('#share').onclick=()=>copy(location.origin+location.pathname+'#access='+encodeURIComponent(key));$('#export').onclick=()=>{if(!loaded)return toast('Сначала загрузи журнал');const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),entries:records},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nfc-journal-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
-function start(k){key=k;try{localStorage.setItem('nfc-journal-access',key);}catch{}$('#auth').hidden=true;$('#app').hidden=false;refresh();}
-$('#auth-form').onsubmit=e=>{e.preventDefault();start($('#access-input').value.trim());};
-try{const hash=new URLSearchParams(location.hash.slice(1));key=hash.get('access')||localStorage.getItem('nfc-journal-access')||'';if(hash.has('access'))history.replaceState(null,'',location.pathname+location.search);}catch{}if(key)start(key);else $('#auth').hidden=false;
-window.addEventListener('hashchange',()=>{const access=new URLSearchParams(location.hash.slice(1)).get('access');if(access){history.replaceState(null,'',location.pathname+location.search);start(access);}});
-setInterval(()=>{if(key&&!document.hidden)refresh(true);},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&key)refresh(true);});
-</script></body></html>
+const names = { ivan: "Иван", yurets: "Юрец" };
+
+function splitPayout(revenue, cost, includeReturn) {
+  const margin = revenue - cost;
+  const high = Math.sign(margin) * Math.round(Math.abs(margin) * 0.75);
+  const returned = includeReturn ? cost : 0;
+  return { margin, high, low: margin - high + returned, returned };
+}
+
+function parseMoney(value) {
+  const normalized = value.trim().replace(/[\s\u00a0\u202f]/g, "").replace(",", ".");
+  if (!/^\d{1,9}(?:\.\d{1,2})?$/.test(normalized)) return null;
+  const [whole, cents = ""] = normalized.split(".");
+  return Number(whole) * 100 + Number(cents.padEnd(2, "0"));
+}
+
+function validDate(value) {
+  if (typeof value !== "string" || !/^[1-9]\d{3}-\d\d-\d\d$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function validRecord(entry) {
+  const amount = value => Number.isSafeInteger(value) && value >= 0 && value <= 99999999999;
+  const nonempty = value => typeof value === "string" && value.trim().length > 0 && value.length <= 120;
+  return entry && typeof entry.id === "string" && /^[a-z0-9-]{16,50}$/.test(entry.id) &&
+    validDate(entry.purchaseDate) && amount(entry.cost) &&
+    [entry.business, entry.outlet, entry.material].every(nonempty) &&
+    ((entry.saleDate === "" && entry.sale === null) || (validDate(entry.saleDate) && amount(entry.sale))) &&
+    Object.hasOwn(names, entry.seller) && typeof entry.returnCost === "boolean" &&
+    Number.isSafeInteger(entry.version) && entry.version >= 0 && entry.version < Number.MAX_SAFE_INTEGER;
+}
+
+const $ = id => document.getElementById(id);
+const form = $("entry");
+const fields = form.elements;
+const apiUrl = "https://nfc-partners-journal.amidamaryssss.chatgpt.site/api/journal";
+const accessStorageKey = "nfc-journal-access";
+const rubles = new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const money = cents => rubles.format(cents / 100);
+const dateLabel = value => value.split("-").reverse().join(".");
+const newId = () => globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + "-" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+let entries = [];
+let editing = null;
+let draftId = newId();
+let refreshRequest = null;
+let accessKey = "";
+let serverEntries = new Map();
+let saving = false;
+let connected = false;
+
+function today() {
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
+}
+
+function showMessage(message, error = false) {
+  $("formMessage").textContent = message;
+  $("formMessage").hidden = !message;
+  $("formMessage").dataset.error = error;
+}
+
+function connection(message, online = false) {
+  $("connection").textContent = message;
+  $("connection").dataset.mode = online ? "online" : "local";
+}
+
+function showAccess(message = "") {
+  $("accessPanel").hidden = false;
+  $("siteHeader").hidden = true;
+  $("journalApp").hidden = true;
+  $("accessMessage").textContent = message;
+  $("accessMessage").hidden = !message;
+}
+
+function startJournal(key) {
+  accessKey = key;
+  $("accessPanel").hidden = true;
+  $("siteHeader").hidden = false;
+  $("journalApp").hidden = false;
+  return refresh(true);
+}
+
+function acceptAccessLink() {
+  const key = new URLSearchParams(location.hash.slice(1)).get("access");
+  if (!key) return false;
+  history.replaceState(null, "", location.pathname + location.search);
+  startJournal(key);
+  return true;
+}
+
+async function api(method, body) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  try {
+    const response = await fetch(apiUrl, {
+      method,
+      cache: "no-store",
+      signal: controller.signal,
+      headers: body
+        ? { Authorization: `Bearer ${accessKey}`, "Content-Type": "application/json" }
+        : { Authorization: `Bearer ${accessKey}` },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const result = await response.json().catch(() => null);
+    if (response.status === 401) {
+      accessKey = "";
+      try { localStorage.removeItem(accessStorageKey); } catch {}
+      showAccess("Ключ не подошёл. Открой полную ссылку или проверь ключ.");
+      throw new Error("Нужна действующая ссылка доступа.");
+    }
+    if (!response.ok || !result) {
+      throw new Error(result?.error || "Не удалось связаться с журналом. Попробуйте ещё раз.");
+    }
+    return result;
+  } catch (error) {
+    if (error instanceof TypeError || error.name === "AbortError") {
+      throw new Error("Нет связи с общей базой. Проверьте интернет и попробуйте снова.");
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function journalEntry(record) {
+  return {
+    ...record,
+    business: record.businessType,
+    sale: record.revenue,
+    seller: record.seller === "Юрец" ? "yurets" : "ivan"
+  };
+}
+
+async function saveEntry(entry) {
+  const previous = serverEntries.get(entry.id);
+  const payload = {
+    purchaseDate: entry.purchaseDate,
+    cost: entry.cost,
+    businessType: entry.business,
+    outlet: entry.outlet,
+    material: entry.material,
+    quantity: previous?.quantity ?? 1,
+    saleDate: entry.saleDate,
+    revenue: entry.sale,
+    seller: names[entry.seller],
+    returnCost: entry.returnCost,
+    note: previous?.note ?? ""
+  };
+  if (entry.version > 0) {
+    await api("PUT", { id: entry.id, version: entry.version, entry: payload });
+  } else {
+    await api("POST", { entry: payload });
+  }
+}
+
+function updatePayout() {
+  const manual = $("calcMode").value === "manual";
+  $("manualFields").hidden = !manual;
+  const revenue = parseMoney(manual ? $("manualSale").value : fields.sale.value);
+  const cost = parseMoney(manual ? $("manualCost").value : fields.cost.value);
+  const seller = fields.seller.value;
+  const includeReturn = fields.returnCost.checked;
+  const other = seller === "ivan" ? "yurets" : "ivan";
+  const values = revenue === null || cost === null ? null : splitPayout(revenue, cost, includeReturn);
+  $("labelHigh").textContent = names[seller] + " · 75%";
+  $("labelLow").textContent = names[other] + " · 25%" + (includeReturn ? " + закуп" : "");
+  $("labelReturn").textContent = includeReturn ? "Возврат закупа учтён в выплате" : "Возврат закупа";
+  $("margin").value = values ? money(values.margin) : "—";
+  $("high").value = values ? money(values.high) : "—";
+  $("low").value = values ? money(values.low) : "—";
+  $("returned").value = values ? money(cost) : "—";
+}
+
+function renderJournal() {
+  let totalSales = 0;
+  let totalCost = 0;
+  let totalMargin = 0;
+  const open = new Set(Array.from($("records").querySelectorAll("details[open]"), element => element.dataset.id));
+  const content = document.createDocumentFragment();
+  for (const entry of entries) {
+    totalCost += entry.cost;
+    if (entry.sale !== null) {
+      totalSales += entry.sale;
+      totalMargin += entry.sale - entry.cost;
+    }
+
+    const record = document.createElement("details");
+    record.className = "record";
+    record.dataset.id = entry.id;
+    record.open = open.has(entry.id);
+    const heading = document.createElement("summary");
+    const title = document.createElement("span");
+    title.className = "record-title";
+    const outlet = document.createElement("strong");
+    outlet.textContent = entry.outlet;
+    const date = document.createElement("small");
+    date.textContent = entry.saleDate ? dateLabel(entry.saleDate) + " · " + names[entry.seller] : dateLabel(entry.purchaseDate) + " · Ожидает продажи";
+    title.append(outlet, date);
+    const value = document.createElement("span");
+    value.className = "record-amount";
+    value.textContent = entry.sale === null ? "Закуп " + money(entry.cost) : money(entry.sale);
+    heading.append(title, value);
+    const body = document.createElement("div");
+    body.className = "record-body";
+    const details = document.createElement("p");
+    details.textContent = entry.business + " · " + entry.material + " · Закуп " + dateLabel(entry.purchaseDate) + " на " + money(entry.cost);
+    body.append(details);
+    if (entry.sale !== null) {
+      const result = splitPayout(entry.sale, entry.cost, entry.returnCost);
+      const payments = document.createElement("p");
+      const other = entry.seller === "ivan" ? "yurets" : "ivan";
+      payments.textContent = "Маржа " + money(result.margin) + " · " + names[entry.seller] + " " + money(result.high) +
+        " · " + names[other] + " " + money(result.low) + (entry.returnCost ? " (с возвратом закупа)" : " · Возврат закупа " + money(entry.cost));
+      body.append(payments);
+    }
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "btn";
+    edit.textContent = "Редактировать";
+    edit.addEventListener("click", () => editRecord(entry));
+    actions.append(edit);
+    body.append(actions);
+    record.append(heading, body);
+    content.append(record);
+  }
+  $("totalSales").textContent = money(totalSales);
+  $("totalCost").textContent = money(totalCost);
+  $("totalMargin").textContent = money(totalMargin);
+  $("entryCount").textContent = entries.length ? "Записей: " + entries.length : "";
+  if (!entries.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = !connected ? "Журнал пока недоступен." : "Здесь появятся сохранённые закупки и продажи.";
+    content.append(empty);
+  }
+  $("records").replaceChildren(content);
+}
+
+async function refresh(force = false) {
+  if (!accessKey) return;
+  if (refreshRequest) {
+    await refreshRequest;
+    if (!force || !accessKey) return;
+    return refresh(true);
+  }
+  $("refresh").disabled = true;
+  const key = accessKey;
+  refreshRequest = (async () => {
+    try {
+      const data = await api("GET");
+      if (key !== accessKey) return;
+      const active = data.entries.filter(record => !record.deleted);
+      serverEntries = new Map(active.map(record => [record.id, record]));
+      const next = active.map(journalEntry);
+      next.sort((a, b) => (b.saleDate || b.purchaseDate).localeCompare(a.saleDate || a.purchaseDate) || b.id.localeCompare(a.id));
+      const changed = !connected || JSON.stringify(next) !== JSON.stringify(entries);
+      entries = next;
+      connected = true;
+      try { localStorage.setItem(accessStorageKey, key); } catch {}
+      connection("Общий журнал", true);
+      if (changed || force) renderJournal();
+    } catch (error) {
+      connected = false;
+      connection("Нет связи с журналом");
+      if (force) showMessage(error.message, true);
+      if (!entries.length) renderJournal();
+    } finally {
+      $("refresh").disabled = false;
+      refreshRequest = null;
+    }
+  })();
+  return refreshRequest;
+}
+
+function editRecord(entry) {
+  if (saving) return;
+  editing = entry;
+  fields.purchaseDate.value = entry.purchaseDate;
+  fields.cost.value = (entry.cost / 100).toString().replace(".", ",");
+  fields.business.value = entry.business;
+  fields.outlet.value = entry.outlet;
+  fields.material.value = entry.material;
+  fields.saleDate.value = entry.saleDate;
+  fields.sale.value = entry.sale === null ? "" : (entry.sale / 100).toString().replace(".", ",");
+  fields.seller.value = entry.seller;
+  fields.returnCost.checked = entry.returnCost;
+  $("calcMode").value = "entry";
+  $("entryTitle").textContent = "Редактирование записи";
+  $("cancel").hidden = false;
+  showMessage("");
+  updatePayout();
+  form.scrollIntoView({ block: "start" });
+  fields.outlet.focus({ preventScroll: true });
+}
+
+function resetForm() {
+  form.reset();
+  fields.purchaseDate.value = today();
+  draftId = newId();
+  editing = null;
+  $("entryTitle").textContent = "Новая запись";
+  $("cancel").hidden = true;
+  updatePayout();
+}
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (saving) return;
+  const saleText = fields.sale.value.trim();
+  const entry = {
+    id: editing?.id ?? draftId,
+    version: editing?.version ?? 0,
+    purchaseDate: fields.purchaseDate.value,
+    cost: parseMoney(fields.cost.value),
+    business: fields.business.value.trim(),
+    outlet: fields.outlet.value.trim(),
+    material: fields.material.value.trim(),
+    saleDate: fields.saleDate.value,
+    sale: saleText ? parseMoney(saleText) : null,
+    seller: fields.seller.value,
+    returnCost: fields.returnCost.checked
+  };
+  if (entry.cost === null || (saleText && entry.sale === null)) {
+    showMessage("Проверьте суммы. Введите число с точностью до двух знаков после запятой.", true);
+    return;
+  }
+  if (Boolean(entry.saleDate) !== (entry.sale !== null)) {
+    showMessage("Укажите дату и сумму продажи. Для записи только о закупе оставьте оба поля пустыми.", true);
+    return;
+  }
+  if (!validRecord(entry)) {
+    showMessage("Проверьте даты, тип предприятия, торговую точку и материал.", true);
+    return;
+  }
+  saving = true;
+  $("save").disabled = true;
+  $("cancel").disabled = true;
+  try {
+    await saveEntry(entry);
+    resetForm();
+    showMessage("Запись сохранена.");
+    await refresh(true);
+  } catch (error) {
+    showMessage(error.message, true);
+    await refresh();
+  } finally {
+    saving = false;
+    $("save").disabled = false;
+    $("cancel").disabled = false;
+  }
+});
+
+$("cancel").addEventListener("click", () => { resetForm(); showMessage(""); });
+$("refresh").addEventListener("click", () => refresh(true));
+form.addEventListener("input", updatePayout);
+form.addEventListener("change", updatePayout);
+window.addEventListener("focus", () => refresh());
+window.addEventListener("hashchange", acceptAccessLink);
+setInterval(() => { if (!document.hidden && !saving) refresh(); }, 12000);
+$("accessForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const key = $("accessInput").value.trim();
+  if (key) startJournal(key);
+});
+$("share").addEventListener("click", async () => {
+  const link = new URL(location.pathname, location.origin);
+  link.hash = new URLSearchParams({ access: accessKey }).toString();
+  const input = $("shareUrl");
+  const message = $("shareMessage");
+  message.hidden = false;
+  try {
+    await navigator.clipboard.writeText(link.href);
+    message.textContent = "Ссылка скопирована.";
+  } catch {
+    $("sharePanel").hidden = false;
+    input.value = link.href;
+    input.focus();
+    input.select();
+    message.textContent = "Скопируй выделенную ссылку и передай её партнёру.";
+  }
+});
+
+let display = "0";
+let accumulator = null;
+let operator = null;
+let startNumber = true;
+
+function calculate(left, right, operation) {
+  switch (operation) {
+    case "+": return left + right;
+    case "-": return left - right;
+    case "*": return left * right;
+    case "/": return right === 0 ? NaN : left / right;
+    default: return right;
+  }
+}
+
+$("calcKeys").addEventListener("click", event => {
+  const key = event.target.closest("button")?.dataset.key;
+  if (!key) return;
+  if (key === "clear" || display === "Ошибка") {
+    display = "0";
+    accumulator = null;
+    operator = null;
+    startNumber = true;
+  }
+  if (key === "back" && !startNumber) {
+    display = display.slice(0, -1);
+    if (!display || display === "-") display = "0";
+  } else if (/^[\d.]$/.test(key)) {
+    if (startNumber) {
+      display = "0";
+      startNumber = false;
+    }
+    if (key === "." && !display.includes(".")) display += ".";
+    if (key !== "." && display.length < 16) display = display === "0" ? key : display + key;
+  } else if (["+", "-", "*", "/", "="].includes(key)) {
+    if (!startNumber || accumulator === null) {
+      const answer = calculate(accumulator, Number(display), operator);
+      display = Number.isFinite(answer) ? Number(answer.toPrecision(14)).toString() : "Ошибка";
+      accumulator = Number(display);
+    }
+    operator = key === "=" || display === "Ошибка" ? null : key;
+    startNumber = true;
+  }
+  $("calcDisplay").value = display.replace(".", ",");
+});
+
+resetForm();
+if (!acceptAccessLink()) {
+  let savedKey = "";
+  try { savedKey = localStorage.getItem(accessStorageKey) || ""; } catch {}
+  if (savedKey) startJournal(savedKey);
+  else showAccess();
+}
+
+</script>
+</body>
+</html>
