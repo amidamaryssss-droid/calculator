@@ -189,6 +189,7 @@ nav a{padding:6px 7px}
 <div class="save-panel">
 <div class="actions"><button type="submit" class="btn primary" id="save">Сохранить запись</button><button type="button" class="btn" id="cancel" hidden>Отменить правку</button></div>
 <p class="message" id="formMessage" role="status" hidden></p>
+<a class="message" id="directJournal" target="_blank" rel="noopener noreferrer" hidden>Открыть журнал по прямой ссылке</a>
 </div>
 </form>
 <section class="card journal" id="journal" aria-labelledby="journalTitle">
@@ -236,7 +237,9 @@ function validRecord(entry) {
 const $ = id => document.getElementById(id);
 const form = $("entry");
 const fields = form.elements;
-const apiUrl = "https://nfc-partners-journal.amidamaryssss.chatgpt.site/api/journal";
+const dataOrigin = "https://nfc-partners-journal.amidamaryssss.chatgpt.site";
+const directMode = location.origin === dataOrigin;
+const apiUrl = directMode ? "/api/journal" : new URL("/api/journal", dataOrigin).href;
 const accessStorageKey = "nfc-journal-access";
 const rubles = new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const money = cents => rubles.format(cents / 100);
@@ -261,11 +264,22 @@ function showMessage(message, error = false) {
   $("formMessage").textContent = message;
   $("formMessage").hidden = !message;
   $("formMessage").dataset.error = error;
+  $("directJournal").hidden = true;
 }
 
 function connection(message, online = false) {
   $("connection").textContent = message;
   $("connection").dataset.mode = online ? "online" : "local";
+}
+
+function showConnectionError(error) {
+  showMessage(error.message, true);
+  if (!directMode && accessKey && error.cause) {
+    const link = new URL("/journal", dataOrigin);
+    link.hash = new URLSearchParams({ access: accessKey }).toString();
+    $("directJournal").href = link.href;
+    $("directJournal").hidden = false;
+  }
 }
 
 function showAccess(message = "") {
@@ -318,7 +332,12 @@ async function api(method, body) {
     return result;
   } catch (error) {
     if (error instanceof TypeError || error.name === "AbortError") {
-      throw new Error("Нет связи с общей базой. Проверьте интернет и попробуйте снова.");
+      throw new Error(
+        directMode
+          ? "Не удалось связаться с базой. Введённые данные остались в форме."
+          : "Не удалось связаться с базой через GitHub. Попробуй прямую ссылку на тот же журнал.",
+        { cause: error }
+      );
     }
     throw error;
   } finally {
@@ -353,7 +372,7 @@ async function saveEntry(entry) {
   if (entry.version > 0) {
     await api("PUT", { id: entry.id, version: entry.version, entry: payload });
   } else {
-    await api("POST", { entry: payload });
+    await api("POST", { id: entry.id, entry: payload });
   }
 }
 
@@ -468,7 +487,7 @@ async function refresh(force = false) {
     } catch (error) {
       connected = false;
       connection("Нет связи с журналом");
-      if (force) showMessage(error.message, true);
+      if (force) showConnectionError(error);
       if (!entries.length) renderJournal();
     } finally {
       $("refresh").disabled = false;
@@ -547,7 +566,7 @@ form.addEventListener("submit", async event => {
     showMessage("Запись сохранена.");
     await refresh(true);
   } catch (error) {
-    showMessage(error.message, true);
+    showConnectionError(error);
     await refresh();
   } finally {
     saving = false;
