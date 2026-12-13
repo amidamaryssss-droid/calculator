@@ -136,9 +136,9 @@ nav a{padding:6px 7px}
 <main class="wrap" id="journalApp" hidden>
 <div class="intro"><div><h1>Журнал продаж</h1><p>Закупки, продажи и выплаты партнёрам</p></div><div class="state" id="connection" role="status">Подключение…</div></div>
 <section class="metrics" aria-label="Итоги по всем записям">
-<div class="metric"><span>Продажи</span><strong id="totalSales">0 ₽</strong></div>
-<div class="metric"><span>Закупы</span><strong id="totalCost">0 ₽</strong></div>
-<div class="metric"><span>Чистая маржа</span><strong id="totalMargin">0 ₽</strong></div>
+<div class="metric"><span>Продажи</span><strong id="totalSales">—</strong></div>
+<div class="metric"><span>Закупы</span><strong id="totalCost">—</strong></div>
+<div class="metric"><span>Чистая маржа</span><strong id="totalMargin">—</strong></div>
 </section>
 <details class="reference"><summary>Цены и доли партнёров</summary><div class="ref-body"><p>Иван — 75%, Юрец — 25%. Если продаёт Юрец, доли меняются местами.</p><p>Обычные NFC для 2ГИС или Яндекса — <strong>1 500 ₽ за штуку</strong> или <strong>2 500 ₽ за пару</strong>.</p></div></details>
 <form class="workspace" id="entry">
@@ -189,7 +189,7 @@ nav a{padding:6px 7px}
 <div class="save-panel">
 <div class="actions"><button type="submit" class="btn primary" id="save">Сохранить запись</button><button type="button" class="btn" id="cancel" hidden>Отменить правку</button></div>
 <p class="message" id="formMessage" role="status" hidden></p>
-<a class="message" id="directJournal" target="_blank" rel="noopener noreferrer" hidden>Открыть журнал по прямой ссылке</a>
+<p class="message" id="draftMessage" role="status" hidden></p>
 </div>
 </form>
 <section class="card journal" id="journal" aria-labelledby="journalTitle">
@@ -253,6 +253,9 @@ let accessKey = "";
 let serverEntries = new Map();
 let saving = false;
 let connected = false;
+let hasLoadedJournal = false;
+const draftStorageKey = "nfc-journal-draft-v1";
+const draftFields = ["purchaseDate", "cost", "business", "outlet", "material", "saleDate", "sale", "seller"];
 
 function today() {
   const now = new Date();
@@ -264,7 +267,6 @@ function showMessage(message, error = false) {
   $("formMessage").textContent = message;
   $("formMessage").hidden = !message;
   $("formMessage").dataset.error = error;
-  $("directJournal").hidden = true;
 }
 
 function connection(message, online = false) {
@@ -272,14 +274,51 @@ function connection(message, online = false) {
   $("connection").dataset.mode = online ? "online" : "local";
 }
 
+function showDraftMessage(message) {
+  $("draftMessage").textContent = message;
+  $("draftMessage").hidden = !message;
+}
+
+function rememberDraft() {
+  const values = Object.fromEntries(draftFields.map(name => [name, fields[name].value]));
+  const draft = { id: draftId, values, returnCost: fields.returnCost.checked,
+    editing: editing ? { id: editing.id, version: editing.version } : null };
+  try {
+    localStorage.setItem(draftStorageKey, JSON.stringify(draft));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function restoreDraft() {
+  try {
+    const draft = JSON.parse(localStorage.getItem(draftStorageKey) || "null");
+    if (!draft || !/^[a-z0-9-]{16,50}$/.test(draft.id) || !draft.values) return;
+    if (draft.editing && (!/^[a-z0-9-]{16,50}$/.test(draft.editing.id) ||
+        !Number.isSafeInteger(draft.editing.version) || draft.editing.version < 1)) return;
+    for (const name of draftFields) {
+      if (typeof draft.values[name] === "string") fields[name].value = draft.values[name];
+    }
+    if (!Object.hasOwn(names, fields.seller.value)) fields.seller.value = "ivan";
+    fields.returnCost.checked = draft.returnCost === true;
+    draftId = draft.id;
+    editing = draft.editing ?? null;
+    $("entryTitle").textContent = editing ? "Редактирование записи" : "Новая запись";
+    $("cancel").hidden = false;
+    $("cancel").textContent = editing ? "Отменить правку" : "Сбросить черновик";
+    updatePayout();
+    showDraftMessage("Черновик восстановлен на этом устройстве. Нажми «Сохранить запись», чтобы отправить его в общий журнал.");
+  } catch {}
+}
+
+function discardDraft() {
+  try { localStorage.removeItem(draftStorageKey); } catch {}
+  showDraftMessage("");
+}
+
 function showConnectionError(error) {
   showMessage(error.message, true);
-  if (!directMode && accessKey && error.cause) {
-    const link = new URL("/journal", dataOrigin);
-    link.hash = new URLSearchParams({ access: accessKey }).toString();
-    $("directJournal").href = link.href;
-    $("directJournal").hidden = false;
-  }
 }
 
 function showAccess(message = "") {
@@ -332,12 +371,7 @@ async function api(method, body) {
     return result;
   } catch (error) {
     if (error instanceof TypeError || error.name === "AbortError") {
-      throw new Error(
-        directMode
-          ? "Не удалось связаться с базой. Введённые данные остались в форме."
-          : "Не удалось связаться с базой через GitHub. Попробуй прямую ссылку на тот же журнал.",
-        { cause: error }
-      );
+      throw new Error("Сервер общей базы не ответил. Нажми «Обновить», чтобы проверить связь.");
     }
     throw error;
   } finally {
@@ -355,6 +389,11 @@ function journalEntry(record) {
 }
 
 async function saveEntry(entry) {
+  if (entry.version > 0 && !serverEntries.has(entry.id)) {
+    await refresh(true);
+    if (!connected) throw new Error("Сервер общей базы не ответил. Правка осталась в форме.");
+    if (!serverEntries.has(entry.id)) throw new Error("Запись больше недоступна. Обнови журнал.");
+  }
   const previous = serverEntries.get(entry.id);
   const payload = {
     purchaseDate: entry.purchaseDate,
@@ -448,9 +487,9 @@ function renderJournal() {
     record.append(heading, body);
     content.append(record);
   }
-  $("totalSales").textContent = money(totalSales);
-  $("totalCost").textContent = money(totalCost);
-  $("totalMargin").textContent = money(totalMargin);
+  $("totalSales").textContent = hasLoadedJournal ? money(totalSales) : "—";
+  $("totalCost").textContent = hasLoadedJournal ? money(totalCost) : "—";
+  $("totalMargin").textContent = hasLoadedJournal ? money(totalMargin) : "—";
   $("entryCount").textContent = entries.length ? "Записей: " + entries.length : "";
   if (!entries.length) {
     const empty = document.createElement("p");
@@ -481,8 +520,10 @@ async function refresh(force = false) {
       const changed = !connected || JSON.stringify(next) !== JSON.stringify(entries);
       entries = next;
       connected = true;
+      hasLoadedJournal = true;
       try { localStorage.setItem(accessStorageKey, key); } catch {}
       connection("Общий журнал", true);
+      if (force && $("formMessage").dataset.error === "true" && $("formMessage").textContent.startsWith("Сервер общей базы")) showMessage("");
       if (changed || force) renderJournal();
     } catch (error) {
       connected = false;
@@ -499,6 +540,8 @@ async function refresh(force = false) {
 
 function editRecord(entry) {
   if (saving) return;
+  if (!$("cancel").hidden && editing?.id !== entry.id &&
+      !window.confirm("Открыть другую запись? Текущий черновик будет заменён.")) return;
   editing = entry;
   fields.purchaseDate.value = entry.purchaseDate;
   fields.cost.value = (entry.cost / 100).toString().replace(".", ",");
@@ -512,8 +555,11 @@ function editRecord(entry) {
   $("calcMode").value = "entry";
   $("entryTitle").textContent = "Редактирование записи";
   $("cancel").hidden = false;
+  $("cancel").textContent = "Отменить правку";
   showMessage("");
   updatePayout();
+  rememberDraft();
+  showDraftMessage("");
   form.scrollIntoView({ block: "start" });
   fields.outlet.focus({ preventScroll: true });
 }
@@ -557,28 +603,44 @@ form.addEventListener("submit", async event => {
     showMessage("Проверьте даты, тип предприятия, торговую точку и материал.", true);
     return;
   }
+  const draftStored = rememberDraft();
   saving = true;
+  for (const element of [...draftFields.map(name => fields[name]), fields.returnCost]) element.disabled = true;
   $("save").disabled = true;
   $("cancel").disabled = true;
   try {
     await saveEntry(entry);
+    discardDraft();
     resetForm();
     showMessage("Запись сохранена.");
     await refresh(true);
   } catch (error) {
     showConnectionError(error);
+    showDraftMessage(draftStored
+      ? "Черновик остался в этом браузере. В общий журнал запись попадёт после успешного сохранения."
+      : "Введённые данные остались в форме. Не закрывай страницу, пока запись не сохранится.");
     await refresh();
   } finally {
     saving = false;
+    for (const element of [...draftFields.map(name => fields[name]), fields.returnCost]) element.disabled = false;
     $("save").disabled = false;
     $("cancel").disabled = false;
   }
 });
 
-$("cancel").addEventListener("click", () => { resetForm(); showMessage(""); });
+$("cancel").addEventListener("click", () => { discardDraft(); resetForm(); showMessage(""); });
 $("refresh").addEventListener("click", () => refresh(true));
-form.addEventListener("input", updatePayout);
-form.addEventListener("change", updatePayout);
+function updateForm(event) {
+  updatePayout();
+  if (draftFields.includes(event.target.name) || event.target === fields.returnCost) {
+    if (rememberDraft()) {
+      $("cancel").hidden = false;
+      $("cancel").textContent = editing ? "Отменить правку" : "Сбросить черновик";
+    }
+  }
+}
+form.addEventListener("input", updateForm);
+form.addEventListener("change", updateForm);
 window.addEventListener("focus", () => refresh());
 window.addEventListener("hashchange", acceptAccessLink);
 setInterval(() => { if (!document.hidden && !saving) refresh(); }, 12000);
@@ -652,6 +714,7 @@ $("calcKeys").addEventListener("click", event => {
 });
 
 resetForm();
+restoreDraft();
 if (!acceptAccessLink()) {
   let savedKey = "";
   try { savedKey = localStorage.getItem(accessStorageKey) || ""; } catch {}
