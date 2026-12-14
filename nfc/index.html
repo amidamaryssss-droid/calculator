@@ -121,7 +121,12 @@ nav a{padding:6px 7px}
 .access-card .message{margin:0}
 .share-link{margin-top:10px}
 .reference:last-child{margin:17px 0 0}
-.material-fields{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:12px;align-items:end}
+.material-rows{display:grid;gap:12px}
+.material-fields{display:grid;grid-template-columns:minmax(0,1fr) 108px auto;gap:8px;align-items:end}
+.material-fields:has([data-remove][hidden]){grid-template-columns:minmax(0,1fr) 108px}
+.add-material{margin-top:10px}
+.remove-material{width:34px;min-height:43px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--muted);font-size:1.2rem}
+.remove-material:disabled{opacity:.5}
 .quantity-control{display:flex;gap:4px;margin-top:4px}
 .quantity-control input{appearance:textfield;text-align:center;padding:4px;height:60px;font-variant-numeric:tabular-nums}
 .quantity-control input::-webkit-inner-spin-button,.quantity-control input::-webkit-outer-spin-button{appearance:none;margin:0}
@@ -134,7 +139,7 @@ nav a{padding:6px 7px}
 .record-lines li::marker{color:var(--accent)}
 .record-lines strong{color:var(--ink)}
 .record-lines+.record-lines{margin-top:12px}
-@media(max-width:355px){.material-fields{grid-template-columns:minmax(0,1fr) 96px;gap:7px}}
+@media(max-width:355px){.material-fields,.material-fields:has([data-remove][hidden]){grid-template-columns:minmax(0,1fr) 92px auto;gap:5px}.remove-material{width:30px}}
 </style>
 </head>
 <body>
@@ -162,26 +167,33 @@ nav a{padding:6px 7px}
 <div class="group"><h3>Закуп</h3><div class="fields">
 <label>Дата закупа<input name="purchaseDate" type="text" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10" autocomplete="off" required></label>
 <label>Сумма закупа, ₽<input name="cost" type="text" inputmode="decimal" placeholder="0,00" required maxlength="18"></label>
-<label>Тип предприятия<input name="business" placeholder="Например, ИП" required maxlength="60"></label>
+<label>Тип предприятия<input name="business" placeholder="ИП..." required maxlength="60"></label>
 <label>Торговая точка<input name="outlet" placeholder="Название" required maxlength="120"></label>
-<div class="material-fields wide">
-<label>Материал<select name="material" required>
-<option value="">Выбери материал</option>
-<option>2ГИС (Обычная)</option>
-<option>Яндекс (Обычная)</option>
-<option>Универсальная NFC</option>
-</select></label>
-<div>
-<label for="quantity">Количество</label>
-<div class="quantity-control">
-  <input id="quantity" name="quantity" type="number" inputmode="numeric" min="1" max="100000" value="1" required>
-  <div class="quantity-buttons">
-    <button type="button" id="quantityUp" aria-label="Увеличить количество">▲</button>
-    <button type="button" id="quantityDown" aria-label="Уменьшить количество">▼</button>
+<div class="wide">
+  <div id="materialRows" class="material-rows"></div>
+  <button type="button" class="btn add-material" id="addMaterial">+ Добавить материал</button>
+</div>
+<template id="materialRowTemplate">
+  <div class="material-fields">
+    <label>Материал<select data-material required>
+      <option value="">Выбери материал</option>
+      <option>2ГИС (Обычная)</option>
+      <option>Яндекс (Обычная)</option>
+      <option>Универсальная NFC</option>
+    </select></label>
+    <div>
+      <label data-quantity-label>Количество</label>
+      <div class="quantity-control">
+        <input data-quantity type="number" inputmode="numeric" min="1" max="100000" value="1" required>
+        <div class="quantity-buttons">
+          <button type="button" data-step="1" aria-label="Увеличить количество">▲</button>
+          <button type="button" data-step="-1" aria-label="Уменьшить количество">▼</button>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="remove-material" data-remove aria-label="Убрать материал">×</button>
   </div>
-</div>
-</div>
-</div>
+</template>
 </div></div>
 <div class="group"><h3>Продажа</h3><div class="fields">
 <label>Дата продажи<input name="saleDate" type="text" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10" autocomplete="off"></label>
@@ -263,8 +275,10 @@ function validRecord(entry) {
   const nonempty = value => typeof value === "string" && value.trim().length > 0 && value.length <= 120;
   return entry && typeof entry.id === "string" && /^[a-z0-9-]{16,50}$/.test(entry.id) &&
     validDate(entry.purchaseDate) && amount(entry.cost) &&
-    [entry.business, entry.outlet, entry.material].every(nonempty) &&
-    Number.isInteger(entry.quantity) && entry.quantity >= 1 && entry.quantity <= 100000 &&
+    [entry.business, entry.outlet].every(nonempty) &&
+    entry.materials.length >= 1 && entry.materials.length <= materialLimit &&
+    entry.materials.every(({name, quantity}) => nonempty(name) &&
+      Number.isInteger(quantity) && quantity >= 1 && quantity <= 100000) &&
     ((entry.saleDate === "" && entry.sale === null) || (validDate(entry.saleDate) && amount(entry.sale))) &&
     Object.hasOwn(names, entry.seller) && typeof entry.returnCost === "boolean" &&
     Number.isSafeInteger(entry.version) && entry.version >= 0 && entry.version < Number.MAX_SAFE_INTEGER;
@@ -294,17 +308,41 @@ function parseDate(value) {
   return validDate(iso) ? iso : "";
 }
 
-function setMaterial(value) {
-  const select = fields.material;
-  select.querySelector("option[data-legacy]")?.remove();
-  if (value && !Array.from(select.options).some(option => option.value === value)) {
-    const option = new Option(value, value);
-    option.dataset.legacy = "";
-    select.add(option);
-  }
-  select.value = value || "";
+const materialLimit = 30;
+const materialRows = $("materialRows");
+let nextMaterialId = 0;
+
+function entryMaterials(entry) {
+  return entry.materials?.length ? entry.materials : [{ name: entry.material, quantity: entry.quantity ?? 1 }];
 }
 
+function readMaterials() {
+  return Array.from(materialRows.children, row => ({
+    name: row.querySelector("[data-material]").value.trim(),
+    quantity: row.querySelector("[data-quantity]").value
+  }));
+}
+
+function appendMaterial(item = { name: "", quantity: 1 }) {
+  const row = $("materialRowTemplate").content.firstElementChild.cloneNode(true);
+  const select = row.querySelector("[data-material]");
+  const quantity = row.querySelector("[data-quantity]");
+  quantity.id = "material-quantity-" + ++nextMaterialId;
+  row.querySelector("[data-quantity-label]").htmlFor = quantity.id;
+  if (item.name && !Array.from(select.options).some(option => option.value === item.name)) {
+    select.add(new Option(item.name, item.name));
+  }
+  select.value = item.name;
+  quantity.value = item.quantity;
+  materialRows.append(row);
+  syncMaterialControls();
+  return select;
+}
+
+function setMaterials(items = []) {
+  materialRows.replaceChildren();
+  for (const item of items.length ? items : [undefined]) appendMaterial(item);
+}
 function quantityLabel(quantity) {
   const last = quantity % 10;
   const teens = quantity % 100 >= 11 && quantity % 100 <= 14;
@@ -312,10 +350,18 @@ function quantityLabel(quantity) {
   return `${quantity} ${noun}`;
 }
 
-function syncQuantityButtons() {
-  const quantity = Number(fields.quantity.value);
-  $("quantityDown").disabled = saving || quantity <= 1;
-  $("quantityUp").disabled = saving || quantity >= 100000;
+function syncMaterialControls() {
+  $("addMaterial").disabled = saving || materialRows.childElementCount >= materialLimit;
+  for (const row of materialRows.children) {
+    const quantity = row.querySelector("[data-quantity]");
+    const remove = row.querySelector("[data-remove]");
+    row.querySelector("[data-material]").disabled = saving;
+    quantity.disabled = saving;
+    row.querySelector('[data-step="-1"]').disabled = saving || Number(quantity.value) <= 1;
+    row.querySelector('[data-step="1"]').disabled = saving || Number(quantity.value) >= 100000;
+    remove.disabled = saving;
+    remove.hidden = materialRows.childElementCount < 2;
+  }
 }
 const newId = () => globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + "-" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
 let entries = [];
@@ -328,7 +374,7 @@ let saving = false;
 let connected = false;
 let hasLoadedJournal = false;
 const draftStorageKey = "nfc-journal-draft-v1";
-const draftFields = ["purchaseDate", "cost", "business", "outlet", "material", "quantity", "saleDate", "sale", "seller"];
+const draftFields = ["purchaseDate", "cost", "business", "outlet", "saleDate", "sale", "seller"];
 
 function today() {
   return russianToday.format(new Date());
@@ -352,7 +398,7 @@ function showDraftMessage(message) {
 
 function rememberDraft() {
   const values = Object.fromEntries(draftFields.map(name => [name, fields[name].value]));
-  const draft = { id: draftId, values, calcMode: $("calcMode").value, returnCost: fields.returnCost.checked,
+  const draft = { id: draftId, values, materials: readMaterials(), calcMode: $("calcMode").value, returnCost: fields.returnCost.checked,
     editing: editing ? { id: editing.id, version: editing.version } : null };
   try {
     localStorage.setItem(draftStorageKey, JSON.stringify(draft));
@@ -371,13 +417,13 @@ function restoreDraft() {
     for (const name of draftFields) {
       const value = draft.values[name];
       if (typeof value !== "string") continue;
-      if (name === "material") setMaterial(value);
-      else if (name === "purchaseDate" || name === "saleDate") fields[name].value = dateLabel(value);
+      if (name === "purchaseDate" || name === "saleDate") fields[name].value = dateLabel(value);
       else fields[name].value = value;
     }
     if (!Object.hasOwn(names, fields.seller.value)) fields.seller.value = "ivan";
-    fields.quantity.value = draft.values.quantity ?? "1";
-    syncQuantityButtons();
+    setMaterials(Array.isArray(draft.materials) && draft.materials.length
+      ? draft.materials.slice(0, materialLimit)
+      : [{ name: draft.values.material || "", quantity: draft.values.quantity ?? 1 }]);
     $("calcMode").value = draft.calcMode === "entry" ? "entry" : "manual";
     fields.returnCost.checked = draft.returnCost === true;
     draftId = draft.id;
@@ -478,8 +524,9 @@ async function saveEntry(entry) {
     cost: entry.cost,
     businessType: entry.business,
     outlet: entry.outlet,
-    material: entry.material,
-    quantity: entry.quantity,
+    materials: entry.materials,
+    material: entry.materials[0].name,
+    quantity: entry.materials[0].quantity,
     saleDate: entry.saleDate,
     revenue: entry.sale,
     seller: names[entry.seller],
@@ -557,8 +604,12 @@ function renderJournal() {
     body.className = "record-body";
     const purchase = document.createElement("ul");
     purchase.className = "record-lines";
-    recordLine(purchase, entry.business || "Торговая точка", entry.outlet, true);
-    recordLine(purchase, "Материал", entry.material, true, " (" + quantityLabel(entry.quantity ?? 1) + ")");
+    const business = /^ИП(?:[ .:]|$)/i.test(entry.business) ? entry.business.slice(2).replace(/^[ .:]+/, "") : entry.business;
+    recordLine(purchase, "ИП", business || "ИП", true);
+    recordLine(purchase, "Торговая точка", entry.outlet, true);
+    for (const {name, quantity} of entryMaterials(entry)) {
+      recordLine(purchase, "Материал", name, true, " (" + quantityLabel(quantity) + ")");
+    }
     recordLine(purchase, "Закуп", dateLabel(entry.purchaseDate));
     recordLine(purchase, "Сумма", money(entry.cost));
     body.append(purchase);
@@ -571,8 +622,7 @@ function renderJournal() {
       recordLine(sale, "Спред", money(payout.margin));
       recordLine(sale, "Иван", money(payout.ivan));
       recordLine(sale, "Юрец", money(payout.yurets), false,
-        entry.returnCost ? " (" + money(payout.yurets + payout.returned) + " с суммой закупа)" : "");
-      if (!entry.returnCost) recordLine(sale, "Возврат закупа Юрцу", money(entry.cost));
+        " (" + money(payout.yurets + entry.cost) + " спред + сумма закупа)");
       body.append(sale);
     }
     if (!entry.deleted) {
@@ -649,9 +699,7 @@ function editRecord(entry) {
   fields.cost.value = (entry.cost / 100).toString().replace(".", ",");
   fields.business.value = entry.business;
   fields.outlet.value = entry.outlet;
-  setMaterial(entry.material);
-  fields.quantity.value = entry.quantity ?? 1;
-  syncQuantityButtons();
+  setMaterials(entryMaterials(entry));
   fields.saleDate.value = dateLabel(entry.saleDate);
   fields.sale.value = entry.sale === null ? "" : (entry.sale / 100).toString().replace(".", ",");
   fields.seller.value = entry.seller;
@@ -669,8 +717,7 @@ function editRecord(entry) {
 
 function resetForm() {
   form.reset();
-  setMaterial("");
-  syncQuantityButtons();
+  setMaterials();
   fields.purchaseDate.value = today();
   draftId = newId();
   editing = null;
@@ -690,8 +737,7 @@ form.addEventListener("submit", async event => {
     cost: parseMoney(fields.cost.value),
     business: fields.business.value.trim(),
     outlet: fields.outlet.value.trim(),
-    material: fields.material.value.trim(),
-    quantity: Number(fields.quantity.value),
+    materials: readMaterials().map(({name, quantity}) => ({ name, quantity: Number(quantity) })),
     saleDate: parseDate(fields.saleDate.value),
     sale: saleText ? parseMoney(saleText) : null,
     seller: fields.seller.value,
@@ -716,7 +762,7 @@ form.addEventListener("submit", async event => {
   const draftStored = rememberDraft();
   saving = true;
   for (const element of [...draftFields.map(name => fields[name]), fields.returnCost]) element.disabled = true;
-  syncQuantityButtons();
+  syncMaterialControls();
   $("save").disabled = true;
   $("cancel").disabled = true;
   try {
@@ -734,7 +780,7 @@ form.addEventListener("submit", async event => {
   } finally {
     saving = false;
     for (const element of [...draftFields.map(name => fields[name]), fields.returnCost]) element.disabled = false;
-    syncQuantityButtons();
+    syncMaterialControls();
     $("save").disabled = false;
     $("cancel").disabled = false;
   }
@@ -743,23 +789,38 @@ form.addEventListener("submit", async event => {
 $("cancel").addEventListener("click", () => { discardDraft(); resetForm(); showMessage(""); });
 $("refresh").addEventListener("click", () => refresh(true));
 $("showArchive").addEventListener("change", renderJournal);
-$("quantityUp").addEventListener("click", () => changeQuantity(1));
-$("quantityDown").addEventListener("click", () => changeQuantity(-1));
+$("addMaterial").addEventListener("click", () => {
+  if (saving || materialRows.childElementCount >= materialLimit) return;
+  const select = appendMaterial();
+  updateForm({ target: select });
+  select.focus();
+});
 
-function changeQuantity(delta) {
-  if (saving) return;
-  const current = Number(fields.quantity.value) || 1;
-  fields.quantity.value = Math.max(1, Math.min(100000, Math.trunc(current) + delta));
-  updateForm({ target: fields.quantity });
-}
+materialRows.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (saving || !button || button.disabled) return;
+  const row = button.closest(".material-fields");
+  if (button.hasAttribute("data-remove")) {
+    row.remove();
+    syncMaterialControls();
+    updateForm({ target: materialRows });
+    $("addMaterial").focus();
+  } else if (button.hasAttribute("data-step")) {
+    const quantity = row.querySelector("[data-quantity]");
+    const current = Number(quantity.value) || 1;
+    quantity.value = Math.max(1, Math.min(100000, Math.trunc(current) + Number(button.dataset.step)));
+    updateForm({ target: quantity });
+  }
+});
 function updateForm(event) {
   updatePayout();
-  if (event.target === fields.quantity) syncQuantityButtons();
+  const materialChanged = materialRows.contains(event.target);
+  if (materialChanged) syncMaterialControls();
   if (event.target === fields.purchaseDate || event.target === fields.saleDate) {
     const value = event.target.value;
     if (/^\d{8}$/.test(value)) event.target.value = value.replace(/^(\d{2})(\d{2})(\d{4})$/, "$1.$2.$3");
   }
-  if (draftFields.includes(event.target.name) || event.target === fields.returnCost || event.target.id === "calcMode") {
+  if (materialChanged || draftFields.includes(event.target.name) || event.target === fields.returnCost || event.target.id === "calcMode") {
     if (rememberDraft()) {
       $("cancel").hidden = false;
       $("cancel").textContent = editing ? "Отменить правку" : "Сбросить черновик";
