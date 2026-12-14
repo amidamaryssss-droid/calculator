@@ -156,6 +156,14 @@ nav a{padding:6px 7px}
 .record-lines li::marker{color:var(--accent)}
 .record-lines strong{color:var(--ink)}
 .record-lines+.record-lines{margin-top:12px}
+.card.fold{padding:0;margin-top:17px;scroll-margin-top:68px}
+.fold-body{padding:0 17px 17px}
+.fold-body>p{color:var(--muted);font-size:.875rem}
+.batch-list{display:grid;gap:8px;margin-bottom:9px}
+.batch-list:empty{display:none}
+.batch-total{display:block;color:var(--accent);font-weight:730;margin-top:9px}
+.sale-preview{margin-top:12px;padding:10px 12px;border-radius:9px;background:var(--soft);display:grid;gap:4px}
+.sale-preview div{display:flex;justify-content:space-between;gap:10px}
 @media(max-width:355px){.material-fields,.material-fields:has([data-remove][hidden]){grid-template-columns:minmax(0,1fr) 92px auto;gap:5px}.remove-material{width:30px}}
 </style>
 </head>
@@ -169,7 +177,7 @@ nav a{padding:6px 7px}
 <p class="message" id="accessMessage" role="status" data-error="true" hidden></p>
 </form>
 </section>
-<header id="siteHeader" hidden><div class="wrap bar"><div class="brand"><span class="mark" aria-hidden="true">NFC</span>Журнал NFC</div><nav aria-label="Разделы"><a href="#entry">Новая запись</a><a href="#journal">Журнал</a></nav></div></header>
+<header id="siteHeader" hidden><div class="wrap bar"><div class="brand"><span class="mark" aria-hidden="true">NFC</span>Журнал NFC</div><nav aria-label="Разделы"><a href="#salePanel">Продажа</a><a href="#purchasePanel">Закуп</a></nav></div></header>
 <main class="wrap" id="journalApp" hidden>
 <div class="intro"><h1>МОЛОДЫЕ БИЗНЕСМЕНЫ</h1><div class="state" id="connection" role="status">Подключение…</div></div>
 <section class="metrics" aria-label="Итоги по всем записям">
@@ -180,13 +188,13 @@ nav a{padding:6px 7px}
 <div><span aria-label="Юрец">Ю</span><strong id="totalYurets">—</strong></div>
 </div></div>
 </section>
-<form id="entry">
-<section class="card" aria-labelledby="entryTitle">
-<h2 id="entryTitle">Новая запись</h2>
-<p>Можно сохранить закуп и внести продажу позже.</p>
-<div class="group"><h3>Закуп</h3><div class="fields">
+<details class="card fold" id="salePanel" open>
+<summary><h2>Согласование с ИП + Продажа</h2></summary>
+<form class="fold-body" id="entry">
+<p id="entryTitle">Можно сохранить согласование и внести продажу позже.</p>
+<div class="group"><h3>Согласование</h3><div class="fields">
 <label>Дата закупа<span class="date-field"><input name="purchaseDate" type="date" min="1000-01-01" max="9999-12-31" required><span class="date-face" aria-hidden="true"></span></span></label>
-<label>Сумма закупа, ₽<input name="cost" type="text" inputmode="decimal" placeholder="0,00" required maxlength="18"></label>
+<label>Себестоимость продажи, ₽<input name="cost" type="text" inputmode="decimal" placeholder="0,00" required maxlength="18"></label>
 <div class="name-list" data-name-list="business">
 <label for="business">Тип предприятия</label>
 <div class="name-rows"><div class="name-row"><input id="business" name="business" placeholder="ИП..." required maxlength="60"><button class="name-control" type="button" data-add-name aria-label="Добавить тип предприятия">+</button></div></div>
@@ -198,6 +206,13 @@ nav a{padding:6px 7px}
 <div class="wide">
   <div id="materialRows" class="material-rows"></div>
   <button type="button" class="btn add-material" id="addMaterial">+ Добавить материал</button>
+</div>
+<div class="wide group">
+  <h3>Из архива закупа</h3>
+  <div id="batchRows" class="batch-list"></div>
+  <button type="button" class="btn" id="addBatch">+ Добавить закуп</button>
+  <p class="message" id="batchHint">Можно указать себестоимость вручную или выбрать закуп и количество.</p>
+  <label id="adjustmentField" hidden>Поправка к себестоимости, ₽ (+ / −)<input name="adjustment" type="text" placeholder="Например, -50" maxlength="18"></label>
 </div>
 <template id="materialRowTemplate">
   <div class="material-fields">
@@ -226,22 +241,58 @@ nav a{padding:6px 7px}
 <label>Сумма продажи, ₽<input name="sale" type="text" inputmode="decimal" placeholder="0,00" maxlength="18"></label>
 <label>Кто продал<select name="seller"><option value="ivan">Иван</option><option value="yurets">Юрец</option></select></label>
 </div></div>
+<div class="sale-preview" id="salePreview" hidden aria-live="polite">
+  <div><span>Чистый спред</span><strong id="previewMargin"></strong></div>
+  <div><span>Иван</span><strong id="previewIvan"></strong></div>
+  <div><span>Юрец</span><strong id="previewYurets"></strong></div>
+  <div><span>Возврат закупа Юрцу</span><strong id="previewReturn"></strong></div>
+  <div><span>Юрцу к переводу</span><strong id="previewTransfer"></strong></div>
+</div>
 <div class="save-panel">
 <div class="actions"><button type="submit" class="btn primary" id="save">Сохранить запись</button><button type="button" class="btn" id="cancel" hidden>Отменить правку</button></div>
 <p class="message" id="formMessage" role="status" hidden></p>
 <p class="message" id="draftMessage" role="status" hidden></p>
 </div>
-</section>
 </form>
-<section class="card journal" id="journal" aria-labelledby="journalTitle">
-<div class="entry-head"><div><h2 id="journalTitle">Все записи</h2><p id="entryCount"></p></div><button class="btn" id="refresh" type="button">Обновить</button></div>
-<label class="archive-filter"><input type="checkbox" id="showArchive"> Показать архивные записи</label>
+</details>
+<details class="card fold journal" id="journal">
+<summary><h2>Архив Продаж</h2></summary>
+<div class="fold-body">
+<div class="entry-head"><p id="entryCount"></p><button class="btn" id="refresh" type="button">Обновить</button></div>
+<label class="archive-filter"><input type="checkbox" id="showArchive"> Показать удалённые записи</label>
 <p class="message" id="recordMessage" role="status" hidden></p>
 <div class="entries" id="records"></div>
 <div class="actions"><button class="btn" id="share" type="button">Ссылка для партнёра</button></div>
 <label class="share-link" id="sharePanel" hidden>Ссылка для партнёра<input id="shareUrl" readonly></label>
 <p class="message" id="shareMessage" role="status" hidden></p>
-</section>
+</div>
+</details>
+<details class="card fold" id="purchasePanel">
+<summary><h2>Закуп</h2></summary>
+<form id="purchaseForm" class="fold-body">
+<p id="purchaseEdit" hidden>Редактирование закупа</p>
+<div class="fields">
+<label>Дата закупа<span class="date-field"><input name="date" type="date" min="1000-01-01" max="9999-12-31" required><span class="date-face" aria-hidden="true"></span></span></label>
+<label>Общая сумма закупа, ₽<input name="amount" type="text" inputmode="decimal" placeholder="0,00" maxlength="18" required></label>
+<div class="wide group">
+<h3>Содержимое закупа</h3>
+<div id="purchaseMaterials" class="material-rows"></div>
+<button type="button" class="btn add-material" id="addPurchaseMaterial">+ Добавить материал</button>
+</div>
+</div>
+<output class="batch-total" id="unitPrice" aria-live="polite">Средняя цена за штуку —</output>
+<div class="actions"><button type="submit" class="btn primary" id="savePurchase">Сохранить закуп</button><button type="button" class="btn" id="cancelPurchase" hidden>Сбросить черновик</button></div>
+<p class="message" id="purchaseMessage" role="status" hidden></p>
+</form>
+</details>
+<details class="card fold" id="purchaseArchive">
+<summary><h2>Архив Заявок Закупа</h2></summary>
+<div class="fold-body">
+<p class="message" id="purchaseArchiveMessage" role="status" hidden></p>
+<label class="archive-filter"><input type="checkbox" id="showDeletedPurchases"> Показать удалённые закупы</label>
+<div class="entries" id="purchaseRecords"></div>
+</div>
+</details>
 <details class="card payout" id="payout">
 <summary><h2>Выплата</h2></summary>
 <div class="payout-body">
@@ -317,6 +368,8 @@ const $ = id => document.getElementById(id);
 const form = $("entry");
 const fields = form.elements;
 const payoutPanel = $("payout");
+const purchaseForm = $("purchaseForm");
+const purchaseFields = purchaseForm.elements;
 const dataOrigin = "https://nfc-partners-journal.amidamaryssss.chatgpt.site";
 const directMode = location.origin === dataOrigin;
 const apiUrl = directMode ? "/api/journal" : new URL("/api/journal", dataOrigin).href;
@@ -329,7 +382,7 @@ const russianToday = new Intl.DateTimeFormat("ru-RU", {
 });
 
 function updateDateFaces() {
-  for (const date of [fields.purchaseDate, fields.saleDate]) {
+  for (const date of [fields.purchaseDate, fields.saleDate, purchaseFields.date]) {
     const face = date.nextElementSibling;
     face.textContent = date.value ? dateLabel(date.value) : "ДД.ММ.ГГГГ";
     face.toggleAttribute("data-empty", !date.value);
@@ -350,6 +403,8 @@ const materialLimit = 30;
 const nameLimit = 30;
 const nameLists = Array.from(form.querySelectorAll("[data-name-list]"));
 const materialRows = $("materialRows");
+const purchaseMaterials = $("purchaseMaterials");
+const batchRows = $("batchRows");
 let nextMaterialId = 0;
 
 function validNames(values, maxLength) {
@@ -406,14 +461,14 @@ function entryMaterials(entry) {
   return entry.materials?.length ? entry.materials : [{ name: entry.material, quantity: entry.quantity ?? 1 }];
 }
 
-function readMaterials() {
-  return Array.from(materialRows.children, row => ({
+function readMaterials(rows = materialRows) {
+  return Array.from(rows.children, row => ({
     name: row.querySelector("[data-material]").value.trim(),
     quantity: row.querySelector("[data-quantity]").value
   }));
 }
 
-function appendMaterial(item = { name: "", quantity: 1 }) {
+function appendMaterial(item = { name: "", quantity: 1 }, rows = materialRows) {
   const row = $("materialRowTemplate").content.firstElementChild.cloneNode(true);
   const select = row.querySelector("[data-material]");
   const quantity = row.querySelector("[data-quantity]");
@@ -424,14 +479,14 @@ function appendMaterial(item = { name: "", quantity: 1 }) {
   }
   select.value = item.name;
   quantity.value = item.quantity;
-  materialRows.append(row);
-  syncMaterialControls();
+  rows.append(row);
+  syncMaterialControls(rows);
   return select;
 }
 
-function setMaterials(items = []) {
-  materialRows.replaceChildren();
-  for (const item of items.length ? items : [undefined]) appendMaterial(item);
+function setMaterials(items = [], rows = materialRows) {
+  rows.replaceChildren();
+  for (const item of items.length ? items : [undefined]) appendMaterial(item, rows);
 }
 function quantityLabel(quantity) {
   const last = quantity % 10;
@@ -440,21 +495,30 @@ function quantityLabel(quantity) {
   return `${quantity} ${noun}`;
 }
 
-function syncMaterialControls() {
-  $("addMaterial").disabled = saving || materialRows.childElementCount >= materialLimit;
-  for (const row of materialRows.children) {
+function syncMaterialControls(rows = materialRows) {
+  const busy = rows === materialRows ? saving : savingPurchase;
+  const button = rows === materialRows ? $("addMaterial") : $("addPurchaseMaterial");
+  button.disabled = busy || rows.childElementCount >= materialLimit;
+  for (const row of rows.children) {
     const quantity = row.querySelector("[data-quantity]");
     const remove = row.querySelector("[data-remove]");
-    row.querySelector("[data-material]").disabled = saving;
-    quantity.disabled = saving;
-    row.querySelector('[data-step="-1"]').disabled = saving || Number(quantity.value) <= 1;
-    row.querySelector('[data-step="1"]').disabled = saving || Number(quantity.value) >= 100000;
-    remove.disabled = saving;
-    remove.hidden = materialRows.childElementCount < 2;
+    row.querySelector("[data-material]").disabled = busy;
+    quantity.disabled = busy;
+    row.querySelector('[data-step="-1"]').disabled = busy || Number(quantity.value) <= 1;
+    row.querySelector('[data-step="1"]').disabled = busy || Number(quantity.value) >= 100000;
+    remove.disabled = busy;
+    remove.hidden = rows.childElementCount < 2;
   }
 }
 const newId = () => globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + "-" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
 let entries = [];
+let purchases = [];
+let savedAllocations = [];
+let manualSaleCost = "";
+let savingPurchase = false;
+let editingPurchase = null;
+let purchaseDraftId = newId();
+const purchaseDraftKey = "nfc-journal-purchase-draft-v1";
 let editing = null;
 let draftId = newId();
 let refreshRequest = null;
@@ -490,7 +554,8 @@ function showDraftMessage(message) {
 function rememberDraft() {
   const values = Object.fromEntries(draftFields.map(name => [name, fields[name].value]));
   const draft = { id: draftId, values, businessTypes: readNameList("business"), outlets: readNameList("outlet"),
-    materials: readMaterials(), calcMode: $("calcMode").value, returnCost: fields.returnCost.checked,
+    materials: readMaterials(), allocations: readBatchRows(), savedAllocations, adjustment: fields.adjustment.value,
+    manualCost: manualSaleCost, calcMode: $("calcMode").value, returnCost: fields.returnCost.checked,
     editing: editing ? { id: editing.id, version: editing.version } : null };
   try {
     localStorage.setItem(draftStorageKey, JSON.stringify(draft));
@@ -522,6 +587,10 @@ function restoreDraft() {
       : [{ name: draft.values.material || "", quantity: draft.values.quantity ?? 1 }]);
     $("calcMode").value = draft.calcMode === "entry" ? "entry" : "manual";
     fields.returnCost.checked = draft.returnCost === true;
+    savedAllocations = Array.isArray(draft.savedAllocations) ? draft.savedAllocations : [];
+    manualSaleCost = draft.manualCost ?? fields.cost.value;
+    fields.adjustment.value = draft.adjustment ?? "";
+    setBatchRows(Array.isArray(draft.allocations) ? draft.allocations : []);
     draftId = draft.id;
     editing = draft.editing ?? null;
     $("entryTitle").textContent = editing ? "Редактирование записи" : "Новая запись";
@@ -632,6 +701,8 @@ async function saveEntry(entry) {
     returnCost: entry.returnCost,
     note: previous?.note ?? ""
   };
+  payload.allocations = entry.allocations;
+  if (entry.allocations.length) payload.adjustment = entry.adjustment;
   if (entry.version > 0) {
     await api("PUT", { id: entry.id, version: entry.version, entry: payload });
   } else {
@@ -639,14 +710,343 @@ async function saveEntry(entry) {
   }
 }
 
+function purchaseUnits(purchase) {
+  return purchase.materials.reduce((sum, item) => sum + Number(item.quantity), 0);
+}
+
+function batchCost(batch, quantity) {
+  const units = BigInt(batch.units);
+  return Number((BigInt(batch.cost) * BigInt(quantity) + units / 2n) / units);
+}
+
+function batchKey(batch) {
+  return batch.id + ":" + batch.version;
+}
+
+function batchOptions() {
+  const options = new Map(savedAllocations.map(batch => [batchKey(batch), batch]));
+  for (const purchase of purchases.filter(entry => !entry.deleted)) {
+    const description = purchase.materials.map(item => item.name + " × " + item.quantity).join(", ");
+    options.set(batchKey(purchase), { ...purchase, units: purchaseUnits(purchase), description });
+  }
+  return options;
+}
+
+function fillBatchSelect(select, selected, options) {
+  select.replaceChildren(new Option("Выбери закуп", ""));
+  for (const [key, batch] of options) {
+    select.add(new Option(dateLabel(batch.purchaseDate) + " · " + money(batchCost(batch, 1)) + "/шт. · " + batch.description, key));
+  }
+  if (selected && !options.has(selected)) {
+    select.add(new Option(hasLoadedJournal ? "Закуп изменён или удалён" : "Загрузка закупа…", selected));
+  }
+  select.value = selected;
+}
+
+function refreshBatchOptions() {
+  const options = batchOptions();
+  for (const select of batchRows.querySelectorAll("select")) fillBatchSelect(select, select.value, options);
+  syncBatchControls();
+}
+
+function appendBatch(value) {
+  const row = $("materialRowTemplate").content.firstElementChild.cloneNode(true);
+  const select = row.querySelector("select");
+  select.parentElement.firstChild.textContent = "Заявка закупа";
+  select.removeAttribute("data-material");
+  const quantity = row.querySelector("[data-quantity]");
+  quantity.id = "batch-quantity-" + ++nextMaterialId;
+  quantity.value = value?.quantity ?? 1;
+  row.querySelector("[data-quantity-label]").htmlFor = quantity.id;
+  row.querySelector("[data-remove]").setAttribute("aria-label", "Убрать закуп");
+  fillBatchSelect(select, value?.id ? batchKey(value) : "", batchOptions());
+  batchRows.append(row);
+  syncBatchControls();
+  return select;
+}
+
+function setBatchRows(rows = []) {
+  batchRows.replaceChildren();
+  for (const row of rows.slice(0, materialLimit)) appendBatch(row);
+  syncBatchControls();
+}
+
+function readBatchRows() {
+  return Array.from(batchRows.children, row => {
+    const [id, version] = row.querySelector("select").value.split(":");
+    const quantity = row.querySelector("[data-quantity]").value;
+    return { id, version: Number(version), quantity: Number(quantity) };
+  });
+}
+
+function readAdjustment() {
+  const value = fields.adjustment.value.trim();
+  const negative = /^[-−]/.test(value);
+  const amount = value ? parseMoney(value.replace(/^[+−-]/, "")) : 0;
+  return amount === null ? null : negative ? -amount : amount;
+}
+
+function linkedSaleCost() {
+  const options = batchOptions();
+  const seen = new Set();
+  let cost = readAdjustment();
+  if (cost === null) return null;
+  for (const row of readBatchRows()) {
+    const batch = options.get(batchKey(row));
+    if (!batch || seen.has(row.id) || !Number.isInteger(row.quantity) || row.quantity < 1 || row.quantity > batch.units) return null;
+    seen.add(row.id);
+    cost += batchCost(batch, row.quantity);
+  }
+  return cost >= 0 && cost <= 99999999999 ? cost : null;
+}
+
+function syncBatchControls() {
+  const linked = Boolean(batchRows.childElementCount);
+  const options = batchOptions();
+  $("addBatch").disabled = saving || !options.size || batchRows.childElementCount >= materialLimit;
+  $("adjustmentField").hidden = !linked;
+  fields.adjustment.disabled = saving;
+  fields.cost.readOnly = linked;
+  fields.returnCost.disabled = saving || linked;
+  for (const row of batchRows.children) {
+    const select = row.querySelector("select");
+    const quantity = row.querySelector("[data-quantity]");
+    const max = options.get(select.value)?.units ?? 3000000;
+    quantity.max = max;
+    select.disabled = saving;
+    quantity.disabled = saving;
+    row.querySelector("[data-remove]").disabled = saving;
+    row.querySelector('[data-step="-1"]').disabled = saving || Number(quantity.value) <= 1;
+    row.querySelector('[data-step="1"]').disabled = saving || Number(quantity.value) >= max;
+  }
+  const cost = linked ? linkedSaleCost() : null;
+  if (linked) fields.cost.value = cost === null ? "" : String(cost / 100).replace(".", ",");
+  $("batchHint").textContent = linked
+    ? "Себестоимость по выбранным закупам: " + (cost === null ? "проверь закуп, количество и поправку." : money(cost))
+    : options.size ? "Можно указать себестоимость вручную или выбрать закуп и количество."
+      : "Сохрани оптовую заявку в разделе «Закуп», чтобы выбрать её здесь.";
+}
+
+function showSalePreview(revenue, cost) {
+  const preview = $("salePreview");
+  preview.hidden = revenue === null || cost === null;
+  if (preview.hidden) return;
+  const { margin, ivan, yurets } = splitPayout(revenue, cost, fields.seller.value, false);
+  $("previewMargin").textContent = money(margin);
+  $("previewIvan").textContent = money(ivan);
+  $("previewYurets").textContent = money(yurets);
+  $("previewReturn").textContent = money(cost);
+  $("previewTransfer").textContent = money(yurets + cost);
+}
+
+function purchaseNotice(id, text, error = false) {
+  const element = $(id);
+  element.textContent = text;
+  element.hidden = !text;
+  element.dataset.error = error;
+}
+
+function updatePurchasePrice() {
+  updateDateFaces();
+  const materials = readMaterials(purchaseMaterials);
+  const ready = materials.every(item => item.name && Number.isInteger(Number(item.quantity)) && Number(item.quantity) > 0);
+  const cost = parseMoney(purchaseFields.amount.value);
+  const average = ready && cost !== null ? money(batchCost({ cost, units: purchaseUnits({ materials }) }, 1)) + " / шт." : "—";
+  $("unitPrice").textContent = "Средняя цена за штуку " + average;
+}
+
+function updatePurchaseDraft() {
+  updatePurchasePrice();
+  syncMaterialControls(purchaseMaterials);
+  $("cancelPurchase").hidden = false;
+  $("cancelPurchase").textContent = editingPurchase ? "Отменить правку" : "Сбросить черновик";
+  try {
+    localStorage.setItem(purchaseDraftKey, JSON.stringify({
+      id: purchaseDraftId, editing: editingPurchase, date: purchaseFields.date.value,
+      amount: purchaseFields.amount.value, materials: readMaterials(purchaseMaterials)
+    }));
+  } catch {}
+}
+
+function restorePurchaseDraft() {
+  try {
+    const draft = JSON.parse(localStorage.getItem(purchaseDraftKey) || "null");
+    if (!draft || !/^[a-z0-9-]{16,50}$/.test(draft.id) || !Array.isArray(draft.materials)) return;
+    purchaseDraftId = draft.id;
+    editingPurchase = draft.editing;
+    purchaseFields.date.value = parseDate(draft.date ?? "");
+    purchaseFields.amount.value = draft.amount ?? "";
+    setMaterials(draft.materials.slice(0, materialLimit), purchaseMaterials);
+    $("purchaseEdit").hidden = !editingPurchase;
+    updatePurchaseDraft();
+  } catch {}
+}
+
+function resetPurchaseForm() {
+  purchaseForm.reset();
+  editingPurchase = null;
+  purchaseDraftId = newId();
+  purchaseFields.date.value = today();
+  setMaterials([], purchaseMaterials);
+  $("purchaseEdit").hidden = true;
+  $("cancelPurchase").hidden = true;
+  try { localStorage.removeItem(purchaseDraftKey); } catch {}
+  updatePurchasePrice();
+}
+
+function editPurchase(entry) {
+  if (savingPurchase || deletingRecords.has(entry.id)) return;
+  if (!$("cancelPurchase").hidden && editingPurchase?.id !== entry.id &&
+      !window.confirm("Открыть другой закуп? Текущий черновик будет заменён.")) return;
+  editingPurchase = { id: entry.id, version: entry.version };
+  purchaseFields.date.value = entry.purchaseDate;
+  purchaseFields.amount.value = String(entry.cost / 100).replace(".", ",");
+  setMaterials(entry.materials, purchaseMaterials);
+  $("purchaseEdit").hidden = false;
+  $("purchasePanel").open = true;
+  purchaseNotice("purchaseMessage", "");
+  updatePurchaseDraft();
+  $("purchasePanel").scrollIntoView({ block: "start" });
+}
+
+async function removePurchase(entry, actions) {
+  if ((savingPurchase && editingPurchase?.id === entry.id) || deletingRecords.has(entry.id)) return;
+  const message = entry.deleted ? "Удалить этот закуп окончательно?" : "Удалить этот закуп из списка доступных?";
+  if (!window.confirm(message + " Ранее сохранённые продажи сохранят свою себестоимость.")) return;
+  deletingRecords.add(entry.id);
+  for (const button of actions.querySelectorAll("button")) button.disabled = true;
+  try {
+    await api("DELETE", { id: entry.id, version: entry.version, permanent: entry.deleted });
+    if (editingPurchase?.id === entry.id) resetPurchaseForm();
+    purchaseNotice("purchaseArchiveMessage", "Закуп удалён.");
+  } catch (error) {
+    purchaseNotice("purchaseArchiveMessage", error.message, true);
+  } finally {
+    deletingRecords.delete(entry.id);
+    await refresh(true);
+    renderPurchaseArchive();
+  }
+}
+
+function renderPurchaseArchive() {
+  const records = $("purchaseRecords");
+  const open = new Set(Array.from(records.querySelectorAll("details[open]"), record => record.dataset.id));
+  const visible = purchases.filter(entry => Boolean(entry.deleted) === $("showDeletedPurchases").checked);
+  records.replaceChildren();
+  if (!visible.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "Закупов пока нет.";
+    records.append(empty);
+  }
+  for (const entry of visible) {
+    const units = purchaseUnits(entry);
+    const record = document.createElement("details");
+    record.className = "record";
+    record.dataset.id = entry.id;
+    record.open = open.has(entry.id);
+    const summary = document.createElement("summary");
+    summary.textContent = dateLabel(entry.purchaseDate) + " · " + money(entry.cost);
+    const body = document.createElement("div");
+    body.className = "record-body";
+    const lines = document.createElement("ul");
+    lines.className = "record-lines";
+    for (const item of entry.materials) recordLine(lines, "Материал", item.name, true, " (" + quantityLabel(item.quantity) + ")");
+    recordLine(lines, "Всего", quantityLabel(units));
+    recordLine(lines, "Средняя цена за штуку", money(batchCost({ cost: entry.cost, units }, 1)));
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    if (!entry.deleted) {
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "btn";
+      edit.textContent = "Редактировать";
+      edit.disabled = deletingRecords.has(entry.id);
+      edit.addEventListener("click", () => editPurchase(entry));
+      actions.append(edit);
+    }
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn danger";
+    remove.textContent = "Удалить";
+    remove.disabled = deletingRecords.has(entry.id);
+    remove.addEventListener("click", () => removePurchase(entry, actions));
+    actions.append(remove);
+    body.append(lines, actions);
+    record.append(summary, body);
+    records.append(record);
+  }
+}
+
+purchaseForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (savingPurchase || (editingPurchase && deletingRecords.has(editingPurchase.id))) return;
+  const cost = parseMoney(purchaseFields.amount.value);
+  if (cost === null) {
+    purchaseNotice("purchaseMessage", "Проверь сумму закупа.", true);
+    return;
+  }
+  const entry = {
+    kind: "purchase", purchaseDate: purchaseFields.date.value, cost,
+    materials: readMaterials(purchaseMaterials).map(item => ({ name: item.name, quantity: Number(item.quantity) }))
+  };
+  updatePurchaseDraft();
+  savingPurchase = true;
+  for (const control of [purchaseFields.date, purchaseFields.amount, $("savePurchase"), $("cancelPurchase")]) control.disabled = true;
+  syncMaterialControls(purchaseMaterials);
+  try {
+    const request = editingPurchase ? { ...editingPurchase, entry } : { id: purchaseDraftId, entry };
+    await api(editingPurchase ? "PUT" : "POST", request);
+    resetPurchaseForm();
+    purchaseNotice("purchaseMessage", "Закуп сохранён.");
+    $("purchaseArchive").open = true;
+    await refresh(true);
+  } catch (error) {
+    purchaseNotice("purchaseMessage", error.message, true);
+  } finally {
+    savingPurchase = false;
+    for (const control of [purchaseFields.date, purchaseFields.amount, $("savePurchase"), $("cancelPurchase")]) control.disabled = false;
+    syncMaterialControls(purchaseMaterials);
+  }
+});
+purchaseForm.addEventListener("input", updatePurchaseDraft);
+purchaseForm.addEventListener("change", updatePurchaseDraft);
+$("cancelPurchase").addEventListener("click", () => { resetPurchaseForm(); purchaseNotice("purchaseMessage", ""); });
+$("showDeletedPurchases").addEventListener("change", renderPurchaseArchive);
+
+$("addBatch").addEventListener("click", () => {
+  if (!batchRows.childElementCount) manualSaleCost = fields.cost.value;
+  const select = appendBatch();
+  updateForm({ target: select });
+  select.focus();
+});
+batchRows.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button || button.disabled) return;
+  const row = button.closest(".material-fields");
+  if (button.hasAttribute("data-remove")) {
+    row.remove();
+    if (!batchRows.childElementCount) fields.cost.value = manualSaleCost;
+    $("addBatch").focus();
+  } else {
+    const quantity = row.querySelector("[data-quantity]");
+    const next = (Number(quantity.value) || 1) + Number(button.dataset.step);
+    quantity.value = Math.max(1, Math.min(Number(quantity.max), next));
+  }
+  updateForm({ target: batchRows });
+});
+
 function updatePayout() {
   updateDateFaces();
+  const entryRevenue = parseMoney(fields.sale.value);
+  const entryCost = batchRows.childElementCount ? linkedSaleCost() : parseMoney(fields.cost.value);
+  showSalePreview(entryRevenue, entryCost);
   const manual = $("calcMode").value === "manual";
   $("manualFields").hidden = !manual;
   const revenue = parseMoney(manual ? $("manualSale").value : fields.sale.value);
-  const cost = parseMoney(manual ? $("manualCost").value : fields.cost.value);
+  const cost = manual ? parseMoney($("manualCost").value) : entryCost;
   const seller = fields.seller.value;
-  const includeReturn = fields.returnCost.checked;
+  const includeReturn = fields.returnCost.checked || (!manual && batchRows.childElementCount > 0);
   const values = revenue === null || cost === null ? null : splitPayout(revenue, cost, seller, includeReturn);
   $("labelHigh").textContent = "Иван · " + (seller === "ivan" ? 75 : 25) + "%";
   $("labelLow").textContent = "Юрец · " + (seller === "yurets" ? 75 : 25) + "%" + (includeReturn ? " + закуп" : "");
@@ -717,6 +1117,11 @@ function renderJournal() {
     for (const {name, quantity} of entryMaterials(entry)) {
       recordLine(purchase, "Материал", name, true, " (" + quantityLabel(quantity) + ")");
     }
+    for (const batch of entry.allocations ?? []) {
+      recordLine(purchase, "Из закупа " + dateLabel(batch.purchaseDate),
+        quantityLabel(batch.quantity) + " · " + money(batchCost(batch, batch.quantity)));
+    }
+    if (entry.adjustment) recordLine(purchase, "Поправка", money(entry.adjustment));
     recordLine(purchase, "Закуп", dateLabel(entry.purchaseDate));
     recordLine(purchase, "Сумма", money(entry.cost));
     body.append(purchase);
@@ -829,15 +1234,23 @@ async function refresh(force = false) {
       if (key !== accessKey) return;
       serverEntries = new Map(data.entries.filter(record => !record.deleted).map(record => [record.id, record]));
       const next = data.entries.map(journalEntry);
+      const nextPurchases = (data.purchases ?? []).sort((a, b) => b.purchaseDate.localeCompare(a.purchaseDate) || b.updatedAt.localeCompare(a.updatedAt));
+      const purchasesChanged = !connected || JSON.stringify(nextPurchases) !== JSON.stringify(purchases);
       next.sort((a, b) => (b.saleDate || b.purchaseDate).localeCompare(a.saleDate || a.purchaseDate) || b.id.localeCompare(a.id));
       const changed = !connected || JSON.stringify(next) !== JSON.stringify(entries);
       entries = next;
+      purchases = nextPurchases;
       connected = true;
       hasLoadedJournal = true;
       try { localStorage.setItem(accessStorageKey, key); } catch {}
       connection("Общий журнал", true);
       if (force && $("formMessage").dataset.error === "true" && $("formMessage").textContent.startsWith("Сервер общей базы")) showMessage("");
       if (changed || force) renderJournal();
+      if (purchasesChanged || force) {
+        renderPurchaseArchive();
+        refreshBatchOptions();
+        updatePayout();
+      }
     } catch (error) {
       connected = false;
       connection("Нет связи с журналом");
@@ -865,6 +1278,11 @@ function editRecord(entry) {
   fields.sale.value = entry.sale === null ? "" : (entry.sale / 100).toString().replace(".", ",");
   fields.seller.value = entry.seller;
   fields.returnCost.checked = entry.returnCost;
+  savedAllocations = entry.allocations ?? [];
+  manualSaleCost = savedAllocations.length ? "" : fields.cost.value;
+  fields.adjustment.value = entry.adjustment ? String(entry.adjustment / 100).replace(".", ",") : "";
+  setBatchRows(savedAllocations);
+  $("salePanel").open = true;
   $("entryTitle").textContent = "Редактирование записи";
   $("cancel").hidden = false;
   $("cancel").textContent = "Отменить правку";
@@ -881,10 +1299,13 @@ function resetForm() {
   setNameList("business");
   setNameList("outlet");
   setMaterials();
+  savedAllocations = [];
+  manualSaleCost = "";
+  setBatchRows();
   fields.purchaseDate.value = today();
   draftId = newId();
   editing = null;
-  $("entryTitle").textContent = "Новая запись";
+  $("entryTitle").textContent = "Можно сохранить согласование и внести продажу позже.";
   $("cancel").hidden = true;
   updatePayout();
 }
@@ -893,21 +1314,26 @@ form.addEventListener("submit", async event => {
   event.preventDefault();
   if (saving || (editing && deletingRecords.has(editing.id))) return;
   const saleText = fields.sale.value.trim();
+  const allocations = readBatchRows();
+  const adjustment = readAdjustment();
   const entry = {
     id: editing?.id ?? draftId,
     version: editing?.version ?? 0,
     purchaseDate: parseDate(fields.purchaseDate.value),
-    cost: parseMoney(fields.cost.value),
+    cost: allocations.length ? linkedSaleCost() : parseMoney(fields.cost.value),
+    allocations,
+    adjustment,
     businessTypes: readNameList("business"),
     outlets: readNameList("outlet"),
     materials: readMaterials().map(({name, quantity}) => ({ name, quantity: Number(quantity) })),
     saleDate: parseDate(fields.saleDate.value),
     sale: saleText ? parseMoney(saleText) : null,
     seller: fields.seller.value,
-    returnCost: fields.returnCost.checked
+    returnCost: allocations.length > 0 || fields.returnCost.checked
   };
   if (entry.cost === null || (saleText && entry.sale === null)) {
-    showMessage("Проверьте суммы. Введите число с точностью до двух знаков после запятой.", true);
+    showMessage(allocations.length ? "Проверь закуп, количество, поправку и суммы."
+      : "Проверьте суммы. Введите число с точностью до двух знаков после запятой.", true);
     return;
   }
   if (!entry.purchaseDate || fields.saleDate.validity.badInput || (fields.saleDate.value && !entry.saleDate)) {
@@ -926,6 +1352,7 @@ form.addEventListener("submit", async event => {
   saving = true;
   for (const element of [...draftFields.map(name => fields[name]), fields.returnCost]) element.disabled = true;
   syncMaterialControls();
+  syncBatchControls();
   for (const group of nameLists) syncNameControls(group);
   $("save").disabled = true;
   $("cancel").disabled = true;
@@ -934,6 +1361,7 @@ form.addEventListener("submit", async event => {
     discardDraft();
     resetForm();
     showMessage("Запись сохранена.");
+    $("journal").open = true;
     await refresh(true);
   } catch (error) {
     showConnectionError(error);
@@ -945,6 +1373,7 @@ form.addEventListener("submit", async event => {
     saving = false;
     for (const element of [...draftFields.map(name => fields[name]), fields.returnCost]) element.disabled = false;
     syncMaterialControls();
+    syncBatchControls();
     for (const group of nameLists) syncNameControls(group);
     $("save").disabled = false;
     $("cancel").disabled = false;
@@ -968,39 +1397,47 @@ for (const group of nameLists) {
     updateForm({ target: group });
   });
 }
-for (const date of [fields.purchaseDate, fields.saleDate]) {
+for (const link of $("siteHeader").querySelectorAll('nav a[href^="#"]')) {
+  link.addEventListener("click", () => { $(link.getAttribute("href").slice(1)).open = true; });
+}
+for (const date of [fields.purchaseDate, fields.saleDate, purchaseFields.date]) {
   date.addEventListener("click", () => {
     try { date.showPicker?.(); } catch {}
   });
 }
-$("addMaterial").addEventListener("click", () => {
-  if (saving || materialRows.childElementCount >= materialLimit) return;
-  const select = appendMaterial();
-  updateForm({ target: select });
-  select.focus();
-});
-
-materialRows.addEventListener("click", event => {
-  const button = event.target.closest("button");
-  if (saving || !button || button.disabled) return;
-  const row = button.closest(".material-fields");
-  if (button.hasAttribute("data-remove")) {
-    row.remove();
-    syncMaterialControls();
-    updateForm({ target: materialRows });
-    $("addMaterial").focus();
-  } else if (button.hasAttribute("data-step")) {
-    const quantity = row.querySelector("[data-quantity]");
-    const current = Number(quantity.value) || 1;
-    quantity.value = Math.max(1, Math.min(100000, Math.trunc(current) + Number(button.dataset.step)));
-    updateForm({ target: quantity });
-  }
-});
+function bindMaterialRows(rows, add, update) {
+  add.addEventListener("click", () => {
+    if (add.disabled) return;
+    const select = appendMaterial(undefined, rows);
+    update({ target: select });
+    select.focus();
+  });
+  rows.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button || button.disabled) return;
+    const row = button.closest(".material-fields");
+    if (button.hasAttribute("data-remove")) {
+      row.remove();
+      syncMaterialControls(rows);
+      update({ target: rows });
+      add.focus();
+    } else if (button.hasAttribute("data-step")) {
+      const quantity = row.querySelector("[data-quantity]");
+      const current = Number(quantity.value) || 1;
+      quantity.value = Math.max(1, Math.min(100000, Math.trunc(current) + Number(button.dataset.step)));
+      update({ target: quantity });
+    }
+  });
+}
+bindMaterialRows(materialRows, $("addMaterial"), updateForm);
+bindMaterialRows(purchaseMaterials, $("addPurchaseMaterial"), updatePurchaseDraft);
 function updateForm(event) {
+  if (batchRows.contains(event.target) || event.target === fields.adjustment) syncBatchControls();
   updatePayout();
   const materialChanged = materialRows.contains(event.target);
   if (materialChanged) syncMaterialControls();
-  if (materialChanged || event.target.closest?.("[data-name-list]") || draftFields.includes(event.target.name) ||
+  if (materialChanged || batchRows.contains(event.target) || event.target === fields.adjustment ||
+      event.target.closest?.("[data-name-list]") || draftFields.includes(event.target.name) ||
       event.target === fields.returnCost || event.target.id === "calcMode") {
     if (rememberDraft()) {
       $("cancel").hidden = false;
@@ -1086,6 +1523,11 @@ $("calcKeys").addEventListener("click", event => {
 
 resetForm();
 restoreDraft();
+purchaseFields.date.value = today();
+setMaterials([], purchaseMaterials);
+updatePurchasePrice();
+restorePurchaseDraft();
+renderPurchaseArchive();
 if (!acceptAccessLink()) {
   let savedKey = "";
   try { savedKey = localStorage.getItem(accessStorageKey) || ""; } catch {}
