@@ -159,8 +159,15 @@ nav a{padding:6px 7px}
 .card.fold{padding:0;margin-top:17px;scroll-margin-top:68px}
 .fold-body{padding:0 17px 17px}
 .fold-body>p{color:var(--muted);font-size:.875rem}
-.batch-list{display:grid;gap:8px;margin-bottom:9px}
-.batch-list:empty{display:none}
+.material-source{grid-column:1/-1;border-left:2px solid var(--line);padding-left:9px}
+.material-source p{margin:4px 0;color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}
+.stock-summary{margin-left:auto;font-size:1rem}
+.stock-summary[data-in-stock="true"]{color:#54826d}
+.stock-summary[data-in-stock="false"]{color:#a46b72}
+.material-source p[data-in-stock="true"]{color:#54826d}
+.material-source p[data-in-stock="false"]{color:#a46b72}
+.stock-section{margin-top:12px}
+.stock-section h4{margin:0;color:var(--ink)}
 .batch-total{display:block;color:var(--accent);font-weight:730;margin-top:9px}
 .sale-preview{margin-top:12px;padding:10px 12px;border-radius:9px;background:var(--soft);display:grid;gap:4px}
 .sale-preview div{display:flex;justify-content:space-between;gap:10px}
@@ -188,7 +195,7 @@ nav a{padding:6px 7px}
 <div><span aria-label="Юрец">Ю</span><strong id="totalYurets">—</strong></div>
 </div></div>
 </section>
-<details class="card fold" id="salePanel" open>
+<details class="card fold" id="salePanel">
 <summary><h2>Согласование с ИП + Продажа</h2></summary>
 <form class="fold-body" id="entry">
 <p id="entryTitle">Можно сохранить согласование и внести продажу позже.</p>
@@ -206,13 +213,9 @@ nav a{padding:6px 7px}
 <div class="wide">
   <div id="materialRows" class="material-rows"></div>
   <button type="button" class="btn add-material" id="addMaterial">+ Добавить материал</button>
-</div>
-<div class="wide group">
-  <h3>Из архива закупа</h3>
-  <div id="batchRows" class="batch-list"></div>
-  <button type="button" class="btn" id="addBatch">+ Добавить закуп</button>
-  <p class="message" id="batchHint">Можно указать себестоимость вручную или выбрать закуп и количество.</p>
+  <p class="message" id="legacyStock" hidden>В старой записи закупы сохранены общим количеством. Выбери партию у каждого материала, чтобы уточнить остатки.</p>
   <label id="adjustmentField" hidden>Поправка к себестоимости, ₽ (+ / −)<input name="adjustment" type="text" placeholder="Например, -50" maxlength="18"></label>
+  <p class="message" id="batchHint" hidden></p>
 </div>
 <template id="materialRowTemplate">
   <div class="material-fields">
@@ -233,6 +236,12 @@ nav a{padding:6px 7px}
       </div>
     </div>
     <button type="button" class="remove-material" data-remove aria-label="Убрать материал">×</button>
+  </div>
+</template>
+<template id="materialSourceTemplate">
+  <div class="material-source">
+    <label>Из архива закупа<select data-source></select></label>
+    <p data-stock hidden></p>
   </div>
 </template>
 </div></div>
@@ -404,7 +413,6 @@ const nameLimit = 30;
 const nameLists = Array.from(form.querySelectorAll("[data-name-list]"));
 const materialRows = $("materialRows");
 const purchaseMaterials = $("purchaseMaterials");
-const batchRows = $("batchRows");
 let nextMaterialId = 0;
 
 function validNames(values, maxLength) {
@@ -464,7 +472,8 @@ function entryMaterials(entry) {
 function readMaterials(rows = materialRows) {
   return Array.from(rows.children, row => ({
     name: row.querySelector("[data-material]").value.trim(),
-    quantity: row.querySelector("[data-quantity]").value
+    quantity: row.querySelector("[data-quantity]").value,
+    source: row.querySelector("[data-source]")?.value ?? ""
   }));
 }
 
@@ -479,6 +488,11 @@ function appendMaterial(item = { name: "", quantity: 1 }, rows = materialRows) {
   }
   select.value = item.name;
   quantity.value = item.quantity;
+  if (rows === materialRows) {
+    const source = $("materialSourceTemplate").content.firstElementChild.cloneNode(true);
+    fillBatchSelect(source.querySelector("select"), item.source ?? "", select.value);
+    row.append(source);
+  }
   rows.append(row);
   syncMaterialControls(rows);
   return select;
@@ -503,6 +517,8 @@ function syncMaterialControls(rows = materialRows) {
     const quantity = row.querySelector("[data-quantity]");
     const remove = row.querySelector("[data-remove]");
     row.querySelector("[data-material]").disabled = busy;
+    const source = row.querySelector("[data-source]");
+    if (source) source.disabled = busy;
     quantity.disabled = busy;
     row.querySelector('[data-step="-1"]').disabled = busy || Number(quantity.value) <= 1;
     row.querySelector('[data-step="1"]').disabled = busy || Number(quantity.value) >= 100000;
@@ -554,7 +570,7 @@ function showDraftMessage(message) {
 function rememberDraft() {
   const values = Object.fromEntries(draftFields.map(name => [name, fields[name].value]));
   const draft = { id: draftId, values, businessTypes: readNameList("business"), outlets: readNameList("outlet"),
-    materials: readMaterials(), allocations: readBatchRows(), savedAllocations, adjustment: fields.adjustment.value,
+    materials: readMaterials(), savedAllocations, adjustment: fields.adjustment.value,
     manualCost: manualSaleCost, calcMode: $("calcMode").value, returnCost: fields.returnCost.checked,
     editing: editing ? { id: editing.id, version: editing.version } : null };
   try {
@@ -590,7 +606,9 @@ function restoreDraft() {
     savedAllocations = Array.isArray(draft.savedAllocations) ? draft.savedAllocations : [];
     manualSaleCost = draft.manualCost ?? fields.cost.value;
     fields.adjustment.value = draft.adjustment ?? "";
-    setBatchRows(Array.isArray(draft.allocations) ? draft.allocations : []);
+    if (draft.allocations?.length && !draft.materials?.some(item => item.source)) {
+      setMaterials(materialRowsForSale(draft.materials, draft.allocations));
+    }
     draftId = draft.id;
     editing = draft.editing ?? null;
     $("entryTitle").textContent = editing ? "Редактирование записи" : "Новая запись";
@@ -723,19 +741,49 @@ function batchKey(batch) {
   return batch.id + ":" + batch.version;
 }
 
+function stockFor(purchase, excludeSaleId) {
+  const available = new Map();
+  for (const item of purchase.materials) available.set(item.name, (available.get(item.name) ?? 0) + item.quantity);
+  let unassigned = 0;
+  for (const sale of entries) {
+    if (sale.deleted || sale.id === excludeSaleId) continue;
+    for (const link of sale.allocations ?? []) {
+      if (link.id !== purchase.id) continue;
+      if (link.material) available.set(link.material, (available.get(link.material) ?? 0) - link.quantity);
+      else unassigned += link.quantity;
+    }
+  }
+  for (const [name, quantity] of available) available.set(name, Math.max(0, quantity));
+  const units = Math.max(0, [...available.values()].reduce((sum, quantity) => sum + quantity, 0) - unassigned);
+  return { available, unassigned, units };
+}
+
 function batchOptions() {
   const options = new Map(savedAllocations.map(batch => [batchKey(batch), batch]));
-  for (const purchase of purchases.filter(entry => !entry.deleted)) {
-    const description = purchase.materials.map(item => item.name + " × " + item.quantity).join(", ");
-    options.set(batchKey(purchase), { ...purchase, units: purchaseUnits(purchase), description });
+  const catalog = purchases.filter(entry => !entry.deleted)
+    .map(purchase => ({ purchase, stock: stockFor(purchase, editing?.id) }))
+    .sort((a, b) => Number(b.stock.units > 0) - Number(a.stock.units > 0));
+  for (const { purchase, stock } of catalog) {
+    const archiveStock = editing ? stockFor(purchase) : stock;
+    options.set(batchKey(purchase), { ...purchase, units: purchaseUnits(purchase), stock, archiveStock });
   }
   return options;
 }
 
-function fillBatchSelect(select, selected, options) {
-  select.replaceChildren(new Option("Выбери закуп", ""));
+function stockText(stock) {
+  return [...stock.available].map(([name, count]) => name + " × " + count).join(", ");
+}
+
+function fillBatchSelect(select, selected, material, options = batchOptions()) {
+  select.replaceChildren(new Option("Без привязки к закупу", ""));
   for (const [key, batch] of options) {
-    select.add(new Option(dateLabel(batch.purchaseDate) + " · " + money(batchCost(batch, 1)) + "/шт. · " + batch.description, key));
+    const stock = batch.stock;
+    const mark = batch.archiveStock?.units ? "✓" : stock ? "×" : "";
+    const option = new Option(mark + " " + dateLabel(batch.purchaseDate) + " · " +
+      (stock ? stockText(batch.archiveStock) + (stock.unassigned ? " · есть неразнесённые позиции" : "") : "Сохранённая привязка"), key);
+    option.disabled = key !== selected && (!stock || stock.unassigned > 0 || !stock.units ||
+      (material && !(stock.available.get(material) > 0)));
+    select.add(option);
   }
   if (selected && !options.has(selected)) {
     select.add(new Option(hasLoadedJournal ? "Закуп изменён или удалён" : "Загрузка закупа…", selected));
@@ -744,39 +792,39 @@ function fillBatchSelect(select, selected, options) {
 }
 
 function refreshBatchOptions() {
-  const options = batchOptions();
-  for (const select of batchRows.querySelectorAll("select")) fillBatchSelect(select, select.value, options);
-  syncBatchControls();
+  syncBatchControls(true);
 }
 
-function appendBatch(value) {
-  const row = $("materialRowTemplate").content.firstElementChild.cloneNode(true);
-  const select = row.querySelector("select");
-  select.parentElement.firstChild.textContent = "Заявка закупа";
-  select.removeAttribute("data-material");
-  const quantity = row.querySelector("[data-quantity]");
-  quantity.id = "batch-quantity-" + ++nextMaterialId;
-  quantity.value = value?.quantity ?? 1;
-  row.querySelector("[data-quantity-label]").htmlFor = quantity.id;
-  row.querySelector("[data-remove]").setAttribute("aria-label", "Убрать закуп");
-  fillBatchSelect(select, value?.id ? batchKey(value) : "", batchOptions());
-  batchRows.append(row);
-  syncBatchControls();
-  return select;
-}
-
-function setBatchRows(rows = []) {
-  batchRows.replaceChildren();
-  for (const row of rows.slice(0, materialLimit)) appendBatch(row);
-  syncBatchControls();
+function materialRowsForSale(materials, allocations) {
+  const unlinked = materials.map(item => ({ ...item, quantity: Number(item.quantity), source: item.source ?? "" }));
+  const linked = [];
+  for (const batch of allocations) {
+    if (!batch.material) continue;
+    let left = batch.quantity;
+    for (const item of unlinked) {
+      if (item.name !== batch.material || item.source || left === 0) continue;
+      const used = Math.min(left, item.quantity);
+      item.quantity -= used;
+      left -= used;
+    }
+    linked.push({ name: batch.material, quantity: batch.quantity, source: batchKey(batch) });
+  }
+  return [...linked, ...unlinked.filter(item => item.quantity > 0)];
 }
 
 function readBatchRows() {
-  return Array.from(batchRows.children, row => {
-    const [id, version] = row.querySelector("select").value.split(":");
-    const quantity = row.querySelector("[data-quantity]").value;
-    return { id, version: Number(version), quantity: Number(quantity) };
+  return readMaterials().filter(row => row.source).map(row => {
+    const [id, version] = row.source.split(":");
+    return { id, version: Number(version), material: row.name, quantity: Number(row.quantity) };
   });
+}
+
+function hasLegacyAllocations() {
+  return savedAllocations.some(batch => !batch.material);
+}
+
+function hasLinkedMaterials() {
+  return hasLegacyAllocations() || readBatchRows().length > 0;
 }
 
 function readAdjustment() {
@@ -788,43 +836,61 @@ function readAdjustment() {
 
 function linkedSaleCost() {
   const options = batchOptions();
-  const seen = new Set();
+  const links = readBatchRows();
   let cost = readAdjustment();
   if (cost === null) return null;
-  for (const row of readBatchRows()) {
-    const batch = options.get(batchKey(row));
-    if (!batch || seen.has(row.id) || !Number.isInteger(row.quantity) || row.quantity < 1 || row.quantity > batch.units) return null;
-    seen.add(row.id);
-    cost += batchCost(batch, row.quantity);
+  if (!links.length && hasLegacyAllocations()) {
+    return savedAllocations.reduce((sum, batch) => sum + batchCost(batch, batch.quantity), cost);
   }
+  const totals = new Map();
+  const materialTotals = new Map();
+  for (const row of links) {
+    const key = batchKey(row);
+    const batch = options.get(key);
+    if (!batch || !row.material || !Number.isInteger(row.quantity) || row.quantity < 1) return null;
+    const materialKey = row.id + ":" + row.material;
+    const used = (materialTotals.get(materialKey) ?? 0) + row.quantity;
+    materialTotals.set(materialKey, used);
+    const latest = purchases.find(purchase => purchase.id === row.id && !purchase.deleted);
+    const stock = batch.stock ?? (latest ? stockFor(latest, editing?.id) : null);
+    const saved = savedAllocations.filter(link => link.id === row.id && link.material === row.material)
+      .reduce((sum, link) => sum + link.quantity, 0);
+    if (used > Math.max(saved, stock && !stock.unassigned ? stock.available.get(row.material) ?? 0 : 0)) return null;
+    totals.set(key, (totals.get(key) ?? 0) + row.quantity);
+  }
+  for (const [key, quantity] of totals) cost += batchCost(options.get(key), quantity);
   return cost >= 0 && cost <= 99999999999 ? cost : null;
 }
 
-function syncBatchControls() {
-  const linked = Boolean(batchRows.childElementCount);
+function syncBatchControls(refill = false) {
+  const linked = hasLinkedMaterials();
   const options = batchOptions();
-  $("addBatch").disabled = saving || !options.size || batchRows.childElementCount >= materialLimit;
+  $("legacyStock").hidden = !hasLegacyAllocations();
   $("adjustmentField").hidden = !linked;
   fields.adjustment.disabled = saving;
+  if (!fields.cost.readOnly && linked) manualSaleCost = fields.cost.value;
+  if (fields.cost.readOnly && !linked) fields.cost.value = manualSaleCost;
   fields.cost.readOnly = linked;
   fields.returnCost.disabled = saving || linked;
-  for (const row of batchRows.children) {
-    const select = row.querySelector("select");
-    const quantity = row.querySelector("[data-quantity]");
-    const max = options.get(select.value)?.units ?? 3000000;
-    quantity.max = max;
-    select.disabled = saving;
-    quantity.disabled = saving;
-    row.querySelector("[data-remove]").disabled = saving;
-    row.querySelector('[data-step="-1"]').disabled = saving || Number(quantity.value) <= 1;
-    row.querySelector('[data-step="1"]').disabled = saving || Number(quantity.value) >= max;
+  for (const row of materialRows.children) {
+    const select = row.querySelector("[data-source]");
+    const material = row.querySelector("[data-material]").value;
+    if (refill) fillBatchSelect(select, select.value, material, options);
+    const batch = options.get(select.value);
+    const stock = batch?.stock;
+    const note = row.querySelector("[data-stock]");
+    note.hidden = !select.value;
+    const actual = purchases.find(purchase => purchase.id === batch?.id);
+    const shown = batch?.archiveStock ?? (actual ? stockFor(actual) : stock);
+    note.textContent = shown ? (shown.units ? "✓ Осталось · " : "× Всё распределено · ") + stockText(shown) +
+      (shown.unassigned ? ". Есть старые записи без разбивки: " + quantityLabel(shown.unassigned) : "")
+      : batch ? "Сохранённая привязка к закупу." : "Обнови журнал или выбери другой закуп.";
+    note.dataset.inStock = Boolean(shown?.units);
   }
   const cost = linked ? linkedSaleCost() : null;
   if (linked) fields.cost.value = cost === null ? "" : String(cost / 100).replace(".", ",");
-  $("batchHint").textContent = linked
-    ? "Себестоимость по выбранным закупам: " + (cost === null ? "проверь закуп, количество и поправку." : money(cost))
-    : options.size ? "Можно указать себестоимость вручную или выбрать закуп и количество."
-      : "Сохрани оптовую заявку в разделе «Закуп», чтобы выбрать её здесь.";
+  $("batchHint").hidden = !linked;
+  $("batchHint").textContent = cost === null ? "Проверь остаток материала и поправку." : "Себестоимость по закупам: " + money(cost);
 }
 
 function showSalePreview(revenue, cost) {
@@ -931,7 +997,9 @@ async function removePurchase(entry, actions) {
 function renderPurchaseArchive() {
   const records = $("purchaseRecords");
   const open = new Set(Array.from(records.querySelectorAll("details[open]"), record => record.dataset.id));
-  const visible = purchases.filter(entry => Boolean(entry.deleted) === $("showDeletedPurchases").checked);
+  const visible = purchases.filter(entry => Boolean(entry.deleted) === $("showDeletedPurchases").checked)
+    .map(entry => ({ entry, stock: stockFor(entry) }))
+    .sort((a, b) => Number(b.stock.units > 0) - Number(a.stock.units > 0));
   records.replaceChildren();
   if (!visible.length) {
     const empty = document.createElement("p");
@@ -939,21 +1007,43 @@ function renderPurchaseArchive() {
     empty.textContent = "Закупов пока нет.";
     records.append(empty);
   }
-  for (const entry of visible) {
+  for (const { entry, stock } of visible) {
     const units = purchaseUnits(entry);
     const record = document.createElement("details");
     record.className = "record";
     record.dataset.id = entry.id;
     record.open = open.has(entry.id);
     const summary = document.createElement("summary");
-    summary.textContent = dateLabel(entry.purchaseDate) + " · " + money(entry.cost);
+    const title = document.createElement("span");
+    title.textContent = dateLabel(entry.purchaseDate) + " · " + money(entry.cost);
+    const mark = document.createElement("span");
+    mark.className = "stock-summary";
+    mark.dataset.inStock = stock.units > 0;
+    mark.textContent = stock.units ? "✓" : "×";
+    mark.setAttribute("aria-label", stock.units ? "Есть остаток" : "Всё распределено");
+    summary.append(title, mark);
     const body = document.createElement("div");
     body.className = "record-body";
+    const original = document.createElement("div");
+    original.className = "stock-section";
+    const originalTitle = document.createElement("h4");
+    originalTitle.textContent = "Изначальная информация:";
     const lines = document.createElement("ul");
     lines.className = "record-lines";
     for (const item of entry.materials) recordLine(lines, "Материал", item.name, true, " (" + quantityLabel(item.quantity) + ")");
     recordLine(lines, "Всего", quantityLabel(units));
     recordLine(lines, "Средняя цена за штуку", money(batchCost({ cost: entry.cost, units }, 1)));
+    original.append(originalTitle, lines);
+    const remaining = document.createElement("div");
+    remaining.className = "stock-section";
+    const remainingTitle = document.createElement("h4");
+    remainingTitle.textContent = "Осталось:";
+    const balances = document.createElement("ul");
+    balances.className = "record-lines";
+    for (const [name, quantity] of stock.available) recordLine(balances, name, quantityLabel(quantity));
+    if (stock.unassigned) recordLine(balances, "Ранее списано без указания материала", quantityLabel(stock.unassigned));
+    recordLine(balances, "Всего в остатке", quantityLabel(stock.units));
+    remaining.append(remainingTitle, balances);
     const actions = document.createElement("div");
     actions.className = "actions";
     if (!entry.deleted) {
@@ -972,7 +1062,7 @@ function renderPurchaseArchive() {
     remove.disabled = deletingRecords.has(entry.id);
     remove.addEventListener("click", () => removePurchase(entry, actions));
     actions.append(remove);
-    body.append(lines, actions);
+    body.append(original, remaining, actions);
     record.append(summary, body);
     records.append(record);
   }
@@ -1014,39 +1104,17 @@ purchaseForm.addEventListener("change", updatePurchaseDraft);
 $("cancelPurchase").addEventListener("click", () => { resetPurchaseForm(); purchaseNotice("purchaseMessage", ""); });
 $("showDeletedPurchases").addEventListener("change", renderPurchaseArchive);
 
-$("addBatch").addEventListener("click", () => {
-  if (!batchRows.childElementCount) manualSaleCost = fields.cost.value;
-  const select = appendBatch();
-  updateForm({ target: select });
-  select.focus();
-});
-batchRows.addEventListener("click", event => {
-  const button = event.target.closest("button");
-  if (!button || button.disabled) return;
-  const row = button.closest(".material-fields");
-  if (button.hasAttribute("data-remove")) {
-    row.remove();
-    if (!batchRows.childElementCount) fields.cost.value = manualSaleCost;
-    $("addBatch").focus();
-  } else {
-    const quantity = row.querySelector("[data-quantity]");
-    const next = (Number(quantity.value) || 1) + Number(button.dataset.step);
-    quantity.value = Math.max(1, Math.min(Number(quantity.max), next));
-  }
-  updateForm({ target: batchRows });
-});
-
 function updatePayout() {
   updateDateFaces();
   const entryRevenue = parseMoney(fields.sale.value);
-  const entryCost = batchRows.childElementCount ? linkedSaleCost() : parseMoney(fields.cost.value);
+  const entryCost = hasLinkedMaterials() ? linkedSaleCost() : parseMoney(fields.cost.value);
   showSalePreview(entryRevenue, entryCost);
   const manual = $("calcMode").value === "manual";
   $("manualFields").hidden = !manual;
   const revenue = parseMoney(manual ? $("manualSale").value : fields.sale.value);
   const cost = manual ? parseMoney($("manualCost").value) : entryCost;
   const seller = fields.seller.value;
-  const includeReturn = fields.returnCost.checked || (!manual && batchRows.childElementCount > 0);
+  const includeReturn = fields.returnCost.checked || (!manual && hasLinkedMaterials());
   const values = revenue === null || cost === null ? null : splitPayout(revenue, cost, seller, includeReturn);
   $("labelHigh").textContent = "Иван · " + (seller === "ivan" ? 75 : 25) + "%";
   $("labelLow").textContent = "Юрец · " + (seller === "yurets" ? 75 : 25) + "%" + (includeReturn ? " + закуп" : "");
@@ -1119,7 +1187,7 @@ function renderJournal() {
     }
     for (const batch of entry.allocations ?? []) {
       recordLine(purchase, "Из закупа " + dateLabel(batch.purchaseDate),
-        quantityLabel(batch.quantity) + " · " + money(batchCost(batch, batch.quantity)));
+        (batch.material ? batch.material + " · " : "") + quantityLabel(batch.quantity));
     }
     if (entry.adjustment) recordLine(purchase, "Поправка", money(entry.adjustment));
     recordLine(purchase, "Закуп", dateLabel(entry.purchaseDate));
@@ -1246,7 +1314,7 @@ async function refresh(force = false) {
       connection("Общий журнал", true);
       if (force && $("formMessage").dataset.error === "true" && $("formMessage").textContent.startsWith("Сервер общей базы")) showMessage("");
       if (changed || force) renderJournal();
-      if (purchasesChanged || force) {
+      if (purchasesChanged || changed || force) {
         renderPurchaseArchive();
         refreshBatchOptions();
         updatePayout();
@@ -1273,7 +1341,6 @@ function editRecord(entry) {
   fields.cost.value = (entry.cost / 100).toString().replace(".", ",");
   setNameList("business", entry.businessTypes);
   setNameList("outlet", entry.outlets);
-  setMaterials(entryMaterials(entry));
   fields.saleDate.value = entry.saleDate;
   fields.sale.value = entry.sale === null ? "" : (entry.sale / 100).toString().replace(".", ",");
   fields.seller.value = entry.seller;
@@ -1281,7 +1348,8 @@ function editRecord(entry) {
   savedAllocations = entry.allocations ?? [];
   manualSaleCost = savedAllocations.length ? "" : fields.cost.value;
   fields.adjustment.value = entry.adjustment ? String(entry.adjustment / 100).replace(".", ",") : "";
-  setBatchRows(savedAllocations);
+  setMaterials(materialRowsForSale(entryMaterials(entry), savedAllocations));
+  syncBatchControls(true);
   $("salePanel").open = true;
   $("entryTitle").textContent = "Редактирование записи";
   $("cancel").hidden = false;
@@ -1301,7 +1369,8 @@ function resetForm() {
   setMaterials();
   savedAllocations = [];
   manualSaleCost = "";
-  setBatchRows();
+  fields.cost.readOnly = false;
+  syncBatchControls(true);
   fields.purchaseDate.value = today();
   draftId = newId();
   editing = null;
@@ -1315,6 +1384,7 @@ form.addEventListener("submit", async event => {
   if (saving || (editing && deletingRecords.has(editing.id))) return;
   const saleText = fields.sale.value.trim();
   const allocations = readBatchRows();
+  if (!allocations.length && hasLegacyAllocations()) allocations.push(...savedAllocations);
   const adjustment = readAdjustment();
   const entry = {
     id: editing?.id ?? draftId,
@@ -1432,11 +1502,11 @@ function bindMaterialRows(rows, add, update) {
 bindMaterialRows(materialRows, $("addMaterial"), updateForm);
 bindMaterialRows(purchaseMaterials, $("addPurchaseMaterial"), updatePurchaseDraft);
 function updateForm(event) {
-  if (batchRows.contains(event.target) || event.target === fields.adjustment) syncBatchControls();
-  updatePayout();
   const materialChanged = materialRows.contains(event.target);
+  if (materialChanged || event.target === fields.adjustment) syncBatchControls(event.target.hasAttribute?.("data-material"));
+  updatePayout();
   if (materialChanged) syncMaterialControls();
-  if (materialChanged || batchRows.contains(event.target) || event.target === fields.adjustment ||
+  if (materialChanged || event.target === fields.adjustment ||
       event.target.closest?.("[data-name-list]") || draftFields.includes(event.target.name) ||
       event.target === fields.returnCost || event.target.id === "calcMode") {
     if (rememberDraft()) {
