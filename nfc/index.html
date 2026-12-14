@@ -120,6 +120,21 @@ nav a{padding:6px 7px}
 .access-card form{display:grid;gap:12px;margin-top:16px}
 .access-card .message{margin:0}
 .share-link{margin-top:10px}
+.reference:last-child{margin:17px 0 0}
+.material-fields{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:12px;align-items:end}
+.quantity-control{display:flex;gap:4px;margin-top:4px}
+.quantity-control input{appearance:textfield;text-align:center;padding:4px;height:60px;font-variant-numeric:tabular-nums}
+.quantity-control input::-webkit-inner-spin-button,.quantity-control input::-webkit-outer-spin-button{appearance:none;margin:0}
+.quantity-buttons{display:grid;gap:3px}
+.quantity-buttons button{width:37px;min-height:28px;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--soft);color:var(--accent)}
+.quantity-buttons button:disabled{opacity:.5;cursor:default}
+.archive-filter{display:flex!important;align-items:center;margin-top:8px;gap:6px}
+.record-lines{margin:8px 0 0;padding-left:23px}
+.record-lines li{margin:3px 0}
+.record-lines li::marker{color:var(--accent)}
+.record-lines strong{color:var(--ink)}
+.record-lines+.record-lines{margin-top:12px}
+@media(max-width:355px){.material-fields{grid-template-columns:minmax(0,1fr) 96px;gap:7px}}
 </style>
 </head>
 <body>
@@ -134,27 +149,42 @@ nav a{padding:6px 7px}
 </section>
 <header id="siteHeader" hidden><div class="wrap bar"><div class="brand"><span class="mark" aria-hidden="true">NFC</span>Журнал NFC</div><nav aria-label="Разделы"><a href="#entry">Новая запись</a><a href="#journal">Журнал</a></nav></div></header>
 <main class="wrap" id="journalApp" hidden>
-<div class="intro"><div><h1>Журнал продаж</h1><p>Закупки, продажи и выплаты партнёрам</p></div><div class="state" id="connection" role="status">Подключение…</div></div>
+<div class="intro"><h1>МОЛОДЫЕ БИЗНЕСМЕНЫ</h1><div class="state" id="connection" role="status">Подключение…</div></div>
 <section class="metrics" aria-label="Итоги по всем записям">
 <div class="metric"><span>Продажи</span><strong id="totalSales">—</strong></div>
 <div class="metric"><span>Закупы</span><strong id="totalCost">—</strong></div>
 <div class="metric"><span>Чистая маржа</span><strong id="totalMargin">—</strong></div>
 </section>
-<details class="reference"><summary>Цены и доли партнёров</summary><div class="ref-body"><p>Иван — 75%, Юрец — 25%. Если продаёт Юрец, доли меняются местами.</p><p>Обычные NFC для 2ГИС или Яндекса — <strong>1 500 ₽ за штуку</strong> или <strong>2 500 ₽ за пару</strong>.</p></div></details>
 <form class="workspace" id="entry">
 <section class="card" aria-labelledby="entryTitle">
 <h2 id="entryTitle">Новая запись</h2>
 <p>Можно сохранить закуп и внести продажу позже.</p>
 <div class="group"><h3>Закуп</h3><div class="fields">
-<label>Дата закупа<input name="purchaseDate" type="date" required></label>
+<label>Дата закупа<input name="purchaseDate" type="text" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10" autocomplete="off" required></label>
 <label>Сумма закупа, ₽<input name="cost" type="text" inputmode="decimal" placeholder="0,00" required maxlength="18"></label>
 <label>Тип предприятия<input name="business" placeholder="Например, ИП" required maxlength="60"></label>
 <label>Торговая точка<input name="outlet" placeholder="Название" required maxlength="120"></label>
-<label class="wide">Материал<input name="material" list="materials" placeholder="Например, NFC для 2ГИС" required maxlength="120"></label>
-<datalist id="materials"><option value="NFC для 2ГИС"><option value="NFC для Яндекса"><option value="Пара NFC для 2ГИС и Яндекса"></datalist>
+<div class="material-fields wide">
+<label>Материал<select name="material" required>
+<option value="">Выбери материал</option>
+<option>2ГИС (Обычная)</option>
+<option>Яндекс (Обычная)</option>
+<option>Универсальная NFC</option>
+</select></label>
+<div>
+<label for="quantity">Количество</label>
+<div class="quantity-control">
+  <input id="quantity" name="quantity" type="number" inputmode="numeric" min="1" max="100000" value="1" required>
+  <div class="quantity-buttons">
+    <button type="button" id="quantityUp" aria-label="Увеличить количество">▲</button>
+    <button type="button" id="quantityDown" aria-label="Уменьшить количество">▼</button>
+  </div>
+</div>
+</div>
+</div>
 </div></div>
 <div class="group"><h3>Продажа</h3><div class="fields">
-<label>Дата продажи<input name="saleDate" type="date"></label>
+<label>Дата продажи<input name="saleDate" type="text" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10" autocomplete="off"></label>
 <label>Сумма продажи, ₽<input name="sale" type="text" inputmode="decimal" placeholder="0,00" maxlength="18"></label>
 </div></div>
 </section>
@@ -163,7 +193,7 @@ nav a{padding:6px 7px}
 <p>Расчёт обновляется при вводе сумм.</p>
 <div class="fields">
 <label>Кто продал<select name="seller"><option value="ivan">Иван</option><option value="yurets">Юрец</option></select></label>
-<label>Расчёт выплат<select id="calcMode"><option value="entry">По записи</option><option value="manual">Вручную</option></select></label>
+<label>Расчёт выплат<select id="calcMode"><option value="entry">По записи</option><option value="manual" selected>Вручную</option></select></label>
 </div>
 <div class="fields" id="manualFields" hidden>
 <label>Итоговая сумма, ₽<input id="manualSale" inputmode="decimal" placeholder="0,00" maxlength="18"></label>
@@ -173,9 +203,9 @@ nav a{padding:6px 7px}
 <div class="line major"><span>Чистая маржа</span><output id="margin">—</output></div>
 <div class="line"><span id="labelHigh">Иван · 75%</span><output id="high">—</output></div>
 <div class="line"><span id="labelLow">Юрец · 25%</span><output id="low">—</output></div>
-<div class="line"><span id="labelReturn">Возврат закупа</span><output id="returned">—</output></div>
+<div class="line"><span id="labelReturn">Возврат закупа Юрцу</span><output id="returned">—</output></div>
 </div>
-<label class="check"><input name="returnCost" type="checkbox"><span>Добавить сумму закупа к выплате с долей 25%</span></label>
+<label class="check"><input name="returnCost" type="checkbox"><span>Добавить сумму закупа к выплате Юрцу</span></label>
 <details class="mini"><summary>Обычный калькулятор</summary><div class="calc-body">
 <output class="calc-readout" id="calcDisplay" aria-live="polite">0</output>
 <div class="keys" id="calcKeys" aria-label="Клавиши калькулятора">
@@ -194,20 +224,25 @@ nav a{padding:6px 7px}
 </form>
 <section class="card journal" id="journal" aria-labelledby="journalTitle">
 <div class="entry-head"><div><h2 id="journalTitle">Все записи</h2><p id="entryCount"></p></div><button class="btn" id="refresh" type="button">Обновить</button></div>
+<label class="archive-filter"><input type="checkbox" id="showArchive"> Показать архивные записи</label>
 <div class="entries" id="records"></div>
 <div class="actions"><button class="btn" id="share" type="button">Ссылка для партнёра</button></div>
 <label class="share-link" id="sharePanel" hidden>Ссылка для партнёра<input id="shareUrl" readonly></label>
 <p class="message" id="shareMessage" role="status" hidden></p>
 </section>
+<details class="reference"><summary>Общая информация</summary><div class="ref-body"><p>Иван — 75%, Юрец — 25%. Если продаёт Юрец, доли меняются местами. Закуп оплачивает Юрец, поэтому возврат всегда идёт ему.</p><p>Обычные NFC для 2ГИС или Яндекса — <strong>1 500 ₽ за штуку</strong> или <strong>2 500 ₽ за пару</strong>.</p></div></details>
 </main>
 <script>
 const names = { ivan: "Иван", yurets: "Юрец" };
 
-function splitPayout(revenue, cost, includeReturn) {
+function splitPayout(revenue, cost, seller, includeReturn) {
   const margin = revenue - cost;
   const high = Math.sign(margin) * Math.round(Math.abs(margin) * 0.75);
+  const low = margin - high;
   const returned = includeReturn ? cost : 0;
-  return { margin, high, low: margin - high + returned, returned };
+  const ivan = seller === "ivan" ? high : low;
+  const yurets = seller === "yurets" ? high : low;
+  return { margin, ivan, yurets, returned };
 }
 
 function parseMoney(value) {
@@ -229,6 +264,7 @@ function validRecord(entry) {
   return entry && typeof entry.id === "string" && /^[a-z0-9-]{16,50}$/.test(entry.id) &&
     validDate(entry.purchaseDate) && amount(entry.cost) &&
     [entry.business, entry.outlet, entry.material].every(nonempty) &&
+    Number.isInteger(entry.quantity) && entry.quantity >= 1 && entry.quantity <= 100000 &&
     ((entry.saleDate === "" && entry.sale === null) || (validDate(entry.saleDate) && amount(entry.sale))) &&
     Object.hasOwn(names, entry.seller) && typeof entry.returnCost === "boolean" &&
     Number.isSafeInteger(entry.version) && entry.version >= 0 && entry.version < Number.MAX_SAFE_INTEGER;
@@ -243,7 +279,44 @@ const apiUrl = directMode ? "/api/journal" : new URL("/api/journal", dataOrigin)
 const accessStorageKey = "nfc-journal-access";
 const rubles = new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const money = cents => rubles.format(cents / 100);
-const dateLabel = value => value.split("-").reverse().join(".");
+const dateLabel = value => validDate(value) ? value.split("-").reverse().join(".") : value;
+const russianToday = new Intl.DateTimeFormat("ru-RU", {
+  timeZone: "Asia/Yekaterinburg", day: "2-digit", month: "2-digit", year: "numeric"
+});
+
+function parseDate(value) {
+  const text = value.trim();
+  if (validDate(text)) return text;
+  const match = /^(\d{2})\.?(\d{2})\.?(\d{4})$/.exec(text);
+  if (!match) return "";
+  const [, day, month, year] = match;
+  const iso = `${year}-${month}-${day}`;
+  return validDate(iso) ? iso : "";
+}
+
+function setMaterial(value) {
+  const select = fields.material;
+  select.querySelector("option[data-legacy]")?.remove();
+  if (value && !Array.from(select.options).some(option => option.value === value)) {
+    const option = new Option(value, value);
+    option.dataset.legacy = "";
+    select.add(option);
+  }
+  select.value = value || "";
+}
+
+function quantityLabel(quantity) {
+  const last = quantity % 10;
+  const teens = quantity % 100 >= 11 && quantity % 100 <= 14;
+  const noun = !teens && last === 1 ? "штука" : !teens && last >= 2 && last <= 4 ? "штуки" : "штук";
+  return `${quantity} ${noun}`;
+}
+
+function syncQuantityButtons() {
+  const quantity = Number(fields.quantity.value);
+  $("quantityDown").disabled = saving || quantity <= 1;
+  $("quantityUp").disabled = saving || quantity >= 100000;
+}
 const newId = () => globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + "-" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
 let entries = [];
 let editing = null;
@@ -255,12 +328,10 @@ let saving = false;
 let connected = false;
 let hasLoadedJournal = false;
 const draftStorageKey = "nfc-journal-draft-v1";
-const draftFields = ["purchaseDate", "cost", "business", "outlet", "material", "saleDate", "sale", "seller"];
+const draftFields = ["purchaseDate", "cost", "business", "outlet", "material", "quantity", "saleDate", "sale", "seller"];
 
 function today() {
-  const now = new Date();
-  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0, 10);
+  return russianToday.format(new Date());
 }
 
 function showMessage(message, error = false) {
@@ -281,7 +352,7 @@ function showDraftMessage(message) {
 
 function rememberDraft() {
   const values = Object.fromEntries(draftFields.map(name => [name, fields[name].value]));
-  const draft = { id: draftId, values, returnCost: fields.returnCost.checked,
+  const draft = { id: draftId, values, calcMode: $("calcMode").value, returnCost: fields.returnCost.checked,
     editing: editing ? { id: editing.id, version: editing.version } : null };
   try {
     localStorage.setItem(draftStorageKey, JSON.stringify(draft));
@@ -298,9 +369,16 @@ function restoreDraft() {
     if (draft.editing && (!/^[a-z0-9-]{16,50}$/.test(draft.editing.id) ||
         !Number.isSafeInteger(draft.editing.version) || draft.editing.version < 1)) return;
     for (const name of draftFields) {
-      if (typeof draft.values[name] === "string") fields[name].value = draft.values[name];
+      const value = draft.values[name];
+      if (typeof value !== "string") continue;
+      if (name === "material") setMaterial(value);
+      else if (name === "purchaseDate" || name === "saleDate") fields[name].value = dateLabel(value);
+      else fields[name].value = value;
     }
     if (!Object.hasOwn(names, fields.seller.value)) fields.seller.value = "ivan";
+    fields.quantity.value = draft.values.quantity ?? "1";
+    syncQuantityButtons();
+    $("calcMode").value = draft.calcMode === "entry" ? "entry" : "manual";
     fields.returnCost.checked = draft.returnCost === true;
     draftId = draft.id;
     editing = draft.editing ?? null;
@@ -401,7 +479,7 @@ async function saveEntry(entry) {
     businessType: entry.business,
     outlet: entry.outlet,
     material: entry.material,
-    quantity: previous?.quantity ?? 1,
+    quantity: entry.quantity,
     saleDate: entry.saleDate,
     revenue: entry.sale,
     seller: names[entry.seller],
@@ -422,15 +500,24 @@ function updatePayout() {
   const cost = parseMoney(manual ? $("manualCost").value : fields.cost.value);
   const seller = fields.seller.value;
   const includeReturn = fields.returnCost.checked;
-  const other = seller === "ivan" ? "yurets" : "ivan";
-  const values = revenue === null || cost === null ? null : splitPayout(revenue, cost, includeReturn);
-  $("labelHigh").textContent = names[seller] + " · 75%";
-  $("labelLow").textContent = names[other] + " · 25%" + (includeReturn ? " + закуп" : "");
-  $("labelReturn").textContent = includeReturn ? "Возврат закупа учтён в выплате" : "Возврат закупа";
+  const values = revenue === null || cost === null ? null : splitPayout(revenue, cost, seller, includeReturn);
+  $("labelHigh").textContent = "Иван · " + (seller === "ivan" ? 75 : 25) + "%";
+  $("labelLow").textContent = "Юрец · " + (seller === "yurets" ? 75 : 25) + "%" + (includeReturn ? " + закуп" : "");
+  $("labelReturn").textContent = includeReturn ? "Возврат закупа учтён у Юрца" : "Возврат закупа Юрцу";
   $("margin").value = values ? money(values.margin) : "—";
-  $("high").value = values ? money(values.high) : "—";
-  $("low").value = values ? money(values.low) : "—";
+  $("high").value = values ? money(values.ivan) : "—";
+  $("low").value = values ? money(values.yurets + values.returned) : "—";
   $("returned").value = values ? money(cost) : "—";
+}
+
+function recordLine(group, label, value, italic = false, tail = "") {
+  const line = document.createElement("li");
+  const title = document.createElement("strong");
+  title.textContent = label + ": ";
+  const detail = document.createElement(italic ? "em" : "span");
+  detail.textContent = value;
+  line.append(title, detail, tail);
+  group.append(line);
 }
 
 function renderJournal() {
@@ -439,13 +526,17 @@ function renderJournal() {
   let totalMargin = 0;
   const open = new Set(Array.from($("records").querySelectorAll("details[open]"), element => element.dataset.id));
   const content = document.createDocumentFragment();
-  for (const entry of entries) {
+  const showArchive = $("showArchive").checked;
+  const visibleEntries = entries.filter(entry => showArchive ? entry.deleted : !entry.deleted);
+  for (const entry of entries.filter(entry => !entry.deleted)) {
     totalCost += entry.cost;
     if (entry.sale !== null) {
       totalSales += entry.sale;
       totalMargin += entry.sale - entry.cost;
     }
+  }
 
+  for (const entry of visibleEntries) {
     const record = document.createElement("details");
     record.className = "record";
     record.dataset.id = entry.id;
@@ -464,37 +555,49 @@ function renderJournal() {
     heading.append(title, value);
     const body = document.createElement("div");
     body.className = "record-body";
-    const details = document.createElement("p");
-    details.textContent = entry.business + " · " + entry.material + " · Закуп " + dateLabel(entry.purchaseDate) + " на " + money(entry.cost);
-    body.append(details);
+    const purchase = document.createElement("ul");
+    purchase.className = "record-lines";
+    recordLine(purchase, entry.business || "Торговая точка", entry.outlet, true);
+    recordLine(purchase, "Материал", entry.material, true, " (" + quantityLabel(entry.quantity ?? 1) + ")");
+    recordLine(purchase, "Закуп", dateLabel(entry.purchaseDate));
+    recordLine(purchase, "Сумма", money(entry.cost));
+    body.append(purchase);
     if (entry.sale !== null) {
-      const result = splitPayout(entry.sale, entry.cost, entry.returnCost);
-      const payments = document.createElement("p");
-      const other = entry.seller === "ivan" ? "yurets" : "ivan";
-      payments.textContent = "Маржа " + money(result.margin) + " · " + names[entry.seller] + " " + money(result.high) +
-        " · " + names[other] + " " + money(result.low) + (entry.returnCost ? " (с возвратом закупа)" : " · Возврат закупа " + money(entry.cost));
-      body.append(payments);
+      const payout = splitPayout(entry.sale, entry.cost, entry.seller, entry.returnCost);
+      const sale = document.createElement("ul");
+      sale.className = "record-lines";
+      recordLine(sale, "Продажа", "за " + money(entry.sale), true);
+      recordLine(sale, "Дата продажи", dateLabel(entry.saleDate));
+      recordLine(sale, "Спред", money(payout.margin));
+      recordLine(sale, "Иван", money(payout.ivan));
+      recordLine(sale, "Юрец", money(payout.yurets), false,
+        entry.returnCost ? " (" + money(payout.yurets + payout.returned) + " с суммой закупа)" : "");
+      if (!entry.returnCost) recordLine(sale, "Возврат закупа Юрцу", money(entry.cost));
+      body.append(sale);
     }
-    const actions = document.createElement("div");
-    actions.className = "actions";
-    const edit = document.createElement("button");
-    edit.type = "button";
-    edit.className = "btn";
-    edit.textContent = "Редактировать";
-    edit.addEventListener("click", () => editRecord(entry));
-    actions.append(edit);
-    body.append(actions);
+    if (!entry.deleted) {
+      const actions = document.createElement("div");
+      actions.className = "actions";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "btn";
+      edit.textContent = "Редактировать";
+      edit.addEventListener("click", () => editRecord(entry));
+      actions.append(edit);
+      body.append(actions);
+    }
     record.append(heading, body);
     content.append(record);
   }
   $("totalSales").textContent = hasLoadedJournal ? money(totalSales) : "—";
   $("totalCost").textContent = hasLoadedJournal ? money(totalCost) : "—";
   $("totalMargin").textContent = hasLoadedJournal ? money(totalMargin) : "—";
-  $("entryCount").textContent = entries.length ? "Записей: " + entries.length : "";
-  if (!entries.length) {
+  $("entryCount").textContent = visibleEntries.length ? "Записей: " + visibleEntries.length : "";
+  if (!visibleEntries.length) {
     const empty = document.createElement("p");
     empty.className = "empty";
-    empty.textContent = !connected ? "Журнал пока недоступен." : "Здесь появятся сохранённые закупки и продажи.";
+    empty.textContent = !connected ? "Журнал пока недоступен."
+      : showArchive ? "Архивных записей пока нет." : "Здесь появятся сохранённые закупки и продажи.";
     content.append(empty);
   }
   $("records").replaceChildren(content);
@@ -513,9 +616,8 @@ async function refresh(force = false) {
     try {
       const data = await api("GET");
       if (key !== accessKey) return;
-      const active = data.entries.filter(record => !record.deleted);
-      serverEntries = new Map(active.map(record => [record.id, record]));
-      const next = active.map(journalEntry);
+      serverEntries = new Map(data.entries.filter(record => !record.deleted).map(record => [record.id, record]));
+      const next = data.entries.map(journalEntry);
       next.sort((a, b) => (b.saleDate || b.purchaseDate).localeCompare(a.saleDate || a.purchaseDate) || b.id.localeCompare(a.id));
       const changed = !connected || JSON.stringify(next) !== JSON.stringify(entries);
       entries = next;
@@ -543,16 +645,17 @@ function editRecord(entry) {
   if (!$("cancel").hidden && editing?.id !== entry.id &&
       !window.confirm("Открыть другую запись? Текущий черновик будет заменён.")) return;
   editing = entry;
-  fields.purchaseDate.value = entry.purchaseDate;
+  fields.purchaseDate.value = dateLabel(entry.purchaseDate);
   fields.cost.value = (entry.cost / 100).toString().replace(".", ",");
   fields.business.value = entry.business;
   fields.outlet.value = entry.outlet;
-  fields.material.value = entry.material;
-  fields.saleDate.value = entry.saleDate;
+  setMaterial(entry.material);
+  fields.quantity.value = entry.quantity ?? 1;
+  syncQuantityButtons();
+  fields.saleDate.value = dateLabel(entry.saleDate);
   fields.sale.value = entry.sale === null ? "" : (entry.sale / 100).toString().replace(".", ",");
   fields.seller.value = entry.seller;
   fields.returnCost.checked = entry.returnCost;
-  $("calcMode").value = "entry";
   $("entryTitle").textContent = "Редактирование записи";
   $("cancel").hidden = false;
   $("cancel").textContent = "Отменить правку";
@@ -566,6 +669,8 @@ function editRecord(entry) {
 
 function resetForm() {
   form.reset();
+  setMaterial("");
+  syncQuantityButtons();
   fields.purchaseDate.value = today();
   draftId = newId();
   editing = null;
@@ -581,12 +686,13 @@ form.addEventListener("submit", async event => {
   const entry = {
     id: editing?.id ?? draftId,
     version: editing?.version ?? 0,
-    purchaseDate: fields.purchaseDate.value,
+    purchaseDate: parseDate(fields.purchaseDate.value),
     cost: parseMoney(fields.cost.value),
     business: fields.business.value.trim(),
     outlet: fields.outlet.value.trim(),
     material: fields.material.value.trim(),
-    saleDate: fields.saleDate.value,
+    quantity: Number(fields.quantity.value),
+    saleDate: parseDate(fields.saleDate.value),
     sale: saleText ? parseMoney(saleText) : null,
     seller: fields.seller.value,
     returnCost: fields.returnCost.checked
@@ -595,17 +701,22 @@ form.addEventListener("submit", async event => {
     showMessage("Проверьте суммы. Введите число с точностью до двух знаков после запятой.", true);
     return;
   }
+  if (!entry.purchaseDate || (fields.saleDate.value.trim() && !entry.saleDate)) {
+    showMessage("Проверь даты. Формат ДД.ММ.ГГГГ, например 25.03.2007.", true);
+    return;
+  }
   if (Boolean(entry.saleDate) !== (entry.sale !== null)) {
     showMessage("Укажите дату и сумму продажи. Для записи только о закупе оставьте оба поля пустыми.", true);
     return;
   }
   if (!validRecord(entry)) {
-    showMessage("Проверьте даты, тип предприятия, торговую точку и материал.", true);
+    showMessage("Проверь даты, тип предприятия, торговую точку, материал и количество.", true);
     return;
   }
   const draftStored = rememberDraft();
   saving = true;
   for (const element of [...draftFields.map(name => fields[name]), fields.returnCost]) element.disabled = true;
+  syncQuantityButtons();
   $("save").disabled = true;
   $("cancel").disabled = true;
   try {
@@ -623,6 +734,7 @@ form.addEventListener("submit", async event => {
   } finally {
     saving = false;
     for (const element of [...draftFields.map(name => fields[name]), fields.returnCost]) element.disabled = false;
+    syncQuantityButtons();
     $("save").disabled = false;
     $("cancel").disabled = false;
   }
@@ -630,9 +742,24 @@ form.addEventListener("submit", async event => {
 
 $("cancel").addEventListener("click", () => { discardDraft(); resetForm(); showMessage(""); });
 $("refresh").addEventListener("click", () => refresh(true));
+$("showArchive").addEventListener("change", renderJournal);
+$("quantityUp").addEventListener("click", () => changeQuantity(1));
+$("quantityDown").addEventListener("click", () => changeQuantity(-1));
+
+function changeQuantity(delta) {
+  if (saving) return;
+  const current = Number(fields.quantity.value) || 1;
+  fields.quantity.value = Math.max(1, Math.min(100000, Math.trunc(current) + delta));
+  updateForm({ target: fields.quantity });
+}
 function updateForm(event) {
   updatePayout();
-  if (draftFields.includes(event.target.name) || event.target === fields.returnCost) {
+  if (event.target === fields.quantity) syncQuantityButtons();
+  if (event.target === fields.purchaseDate || event.target === fields.saleDate) {
+    const value = event.target.value;
+    if (/^\d{8}$/.test(value)) event.target.value = value.replace(/^(\d{2})(\d{2})(\d{4})$/, "$1.$2.$3");
+  }
+  if (draftFields.includes(event.target.name) || event.target === fields.returnCost || event.target.id === "calcMode") {
     if (rememberDraft()) {
       $("cancel").hidden = false;
       $("cancel").textContent = editing ? "Отменить правку" : "Сбросить черновик";
