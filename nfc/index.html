@@ -46,7 +46,6 @@ summary{display:flex;gap:10px;align-items:center;justify-content:space-between;p
 summary::after{content:"";width:8px;height:8px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 3px 4px 0}
 details[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
 .ref-body{padding:0 17px 15px;display:grid;gap:4px;color:var(--muted)}
-.workspace{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:16px;align-items:start}
 .card{padding:19px;min-width:0}
 .card>p,.entry-head p{color:var(--muted);font-size:.9rem;margin-top:5px}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -58,8 +57,11 @@ input:not([type=checkbox]),select{border:1px solid #dcd5e8;border-radius:9px;bac
 input[type=date]{min-inline-size:0;max-inline-size:100%}
 select{appearance:none;padding-right:25px;background-image:linear-gradient(45deg,transparent 50%,#665e77 50%),linear-gradient(135deg,#665e77 50%,transparent 50%);background-position:calc(100% - 14px) 18px,calc(100% - 9px) 18px;background-size:5px 5px;background-repeat:no-repeat}
 ::placeholder{color:#797185;opacity:1}
-.payout{background:var(--dark);color:white;border-color:transparent}
-.payout>p,.payout label:not(.check),.payout .line span{color:#dbd1ed}
+.card.payout{margin-top:17px;padding:0;background:var(--dark);color:white;border-color:transparent}
+.payout>summary{padding:14px 17px}
+.payout-body{padding:0 17px 17px}
+.payout-body>p{font-size:.9rem}
+.payout-body>p,.payout label:not(.check),.payout .line span{color:#dbd1ed}
 .payout .fields{margin-top:13px}
 .payout input:not([type=checkbox]),.payout select{background-color:#392f50;color:#fff;border-color:#5a4c73}
 .payout select{background-image:linear-gradient(45deg,transparent 50%,#dbd1ed 50%),linear-gradient(135deg,#dbd1ed 50%,transparent 50%)}
@@ -109,14 +111,10 @@ nav a{padding:6px 7px}
 .metrics{gap:7px;margin-bottom:11px}
 .metric{padding:10px 8px;border-radius:11px}
 .reference{margin-bottom:12px}
-.workspace{display:flex;flex-direction:column;gap:12px}
-.workspace>.card{width:100%}
 .card{padding:14px}
-.save-panel{margin-top:0}
 .fields{gap:9px}
 .journal{margin-top:12px}
 }
-@media(min-width:721px){.save-panel{grid-column:1/-1}.save-panel .actions{margin:0}}
 @media(max-width:355px){.bar{flex-wrap:wrap;padding:6px 0}.fields{grid-template-columns:1fr}}
 .access-card{width:min(440px,calc(100% - 28px));margin:12vh auto 0}
 .access-card form{display:grid;gap:12px;margin-top:16px}
@@ -162,7 +160,7 @@ nav a{padding:6px 7px}
 <div class="metric"><span>Закупы</span><strong id="totalCost">—</strong></div>
 <div class="metric"><span>Чистая маржа</span><strong id="totalMargin">—</strong></div>
 </section>
-<form class="workspace" id="entry">
+<form id="entry">
 <section class="card" aria-labelledby="entryTitle">
 <h2 id="entryTitle">Новая запись</h2>
 <p>Можно сохранить закуп и внести продажу позже.</p>
@@ -200,41 +198,14 @@ nav a{padding:6px 7px}
 <div class="group"><h3>Продажа</h3><div class="fields">
 <label>Дата продажи<input name="saleDate" type="text" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10" autocomplete="off"></label>
 <label>Сумма продажи, ₽<input name="sale" type="text" inputmode="decimal" placeholder="0,00" maxlength="18"></label>
-</div></div>
-</section>
-<section class="card payout" aria-labelledby="payoutTitle">
-<h2 id="payoutTitle">Выплата</h2>
-<p>Расчёт обновляется при вводе сумм.</p>
-<div class="fields">
 <label>Кто продал<select name="seller"><option value="ivan">Иван</option><option value="yurets">Юрец</option></select></label>
-<label>Расчёт выплат<select id="calcMode"><option value="entry">По записи</option><option value="manual" selected>Вручную</option></select></label>
-</div>
-<div class="fields" id="manualFields" hidden>
-<label>Итоговая сумма, ₽<input id="manualSale" inputmode="decimal" placeholder="0,00" maxlength="18"></label>
-<label>Сумма закупа, ₽<input id="manualCost" inputmode="decimal" placeholder="0,00" maxlength="18"></label>
-</div>
-<div class="result" aria-live="polite">
-<div class="line major"><span>Чистая маржа</span><output id="margin">—</output></div>
-<div class="line"><span id="labelHigh">Иван · 75%</span><output id="high">—</output></div>
-<div class="line"><span id="labelLow">Юрец · 25%</span><output id="low">—</output></div>
-<div class="line"><span id="labelReturn">Возврат закупа Юрцу</span><output id="returned">—</output></div>
-</div>
-<label class="check"><input name="returnCost" type="checkbox"><span>Добавить сумму закупа к выплате Юрцу</span></label>
-<details class="mini"><summary>Обычный калькулятор</summary><div class="calc-body">
-<output class="calc-readout" id="calcDisplay" aria-live="polite">0</output>
-<div class="keys" id="calcKeys" aria-label="Клавиши калькулятора">
-<button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button><button type="button" data-key="/" aria-label="Разделить">÷</button>
-<button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button><button type="button" data-key="*" aria-label="Умножить">×</button>
-<button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button><button type="button" data-key="-" aria-label="Вычесть">−</button>
-<button type="button" data-key="0">0</button><button type="button" data-key=".">,</button><button type="button" data-key="back" aria-label="Удалить символ">⌫</button><button type="button" data-key="+" aria-label="Прибавить">+</button>
-<button type="button" data-key="clear" style="grid-column:span 2" aria-label="Очистить">Сброс</button><button type="button" data-key="=" style="grid-column:span 2" aria-label="Равно">=</button>
-</div></div></details>
-</section>
+</div></div>
 <div class="save-panel">
 <div class="actions"><button type="submit" class="btn primary" id="save">Сохранить запись</button><button type="button" class="btn" id="cancel" hidden>Отменить правку</button></div>
 <p class="message" id="formMessage" role="status" hidden></p>
 <p class="message" id="draftMessage" role="status" hidden></p>
 </div>
+</section>
 </form>
 <section class="card journal" id="journal" aria-labelledby="journalTitle">
 <div class="entry-head"><div><h2 id="journalTitle">Все записи</h2><p id="entryCount"></p></div><button class="btn" id="refresh" type="button">Обновить</button></div>
@@ -245,6 +216,35 @@ nav a{padding:6px 7px}
 <label class="share-link" id="sharePanel" hidden>Ссылка для партнёра<input id="shareUrl" readonly></label>
 <p class="message" id="shareMessage" role="status" hidden></p>
 </section>
+<details class="card payout" id="payout">
+<summary><h2>Выплата</h2></summary>
+<div class="payout-body">
+<p>Расчёт обновляется при вводе сумм.</p>
+<div class="fields">
+<label class="wide">Расчёт выплат<select id="calcMode" form="entry"><option value="entry">По записи</option><option value="manual" selected>Вручную</option></select></label>
+</div>
+<div class="fields" id="manualFields" hidden>
+<label>Итоговая сумма, ₽<input id="manualSale" form="entry" inputmode="decimal" placeholder="0,00" maxlength="18"></label>
+<label>Сумма закупа, ₽<input id="manualCost" form="entry" inputmode="decimal" placeholder="0,00" maxlength="18"></label>
+</div>
+<div class="result" aria-live="polite">
+<div class="line major"><span>Чистая маржа</span><output id="margin">—</output></div>
+<div class="line"><span id="labelHigh">Иван · 75%</span><output id="high">—</output></div>
+<div class="line"><span id="labelLow">Юрец · 25%</span><output id="low">—</output></div>
+<div class="line"><span id="labelReturn">Возврат закупа Юрцу</span><output id="returned">—</output></div>
+</div>
+<label class="check"><input name="returnCost" form="entry" type="checkbox"><span>Добавить сумму закупа к выплате Юрцу</span></label>
+<details class="mini"><summary>Обычный калькулятор</summary><div class="calc-body">
+<output class="calc-readout" id="calcDisplay" aria-live="polite">0</output>
+<div class="keys" id="calcKeys" aria-label="Клавиши калькулятора">
+<button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button><button type="button" data-key="/" aria-label="Разделить">÷</button>
+<button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button><button type="button" data-key="*" aria-label="Умножить">×</button>
+<button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button><button type="button" data-key="-" aria-label="Вычесть">−</button>
+<button type="button" data-key="0">0</button><button type="button" data-key=".">,</button><button type="button" data-key="back" aria-label="Удалить символ">⌫</button><button type="button" data-key="+" aria-label="Прибавить">+</button>
+<button type="button" data-key="clear" style="grid-column:span 2" aria-label="Очистить">Сброс</button><button type="button" data-key="=" style="grid-column:span 2" aria-label="Равно">=</button>
+</div></div></details>
+</div>
+</details>
 <details class="reference"><summary>Общая информация</summary><div class="ref-body"><p>Иван — 75%, Юрец — 25%. Если продаёт Юрец, доли меняются местами. Закуп оплачивает Юрец, поэтому возврат всегда идёт ему.</p><p>Обычные NFC для 2ГИС или Яндекса — <strong>1 500 ₽ за штуку</strong> или <strong>2 500 ₽ за пару</strong>.</p></div></details>
 </main>
 <script>
@@ -290,6 +290,7 @@ function validRecord(entry) {
 const $ = id => document.getElementById(id);
 const form = $("entry");
 const fields = form.elements;
+const payoutPanel = $("payout");
 const dataOrigin = "https://nfc-partners-journal.amidamaryssss.chatgpt.site";
 const directMode = location.origin === dataOrigin;
 const apiUrl = directMode ? "/api/journal" : new URL("/api/journal", dataOrigin).href;
@@ -885,6 +886,8 @@ function updateForm(event) {
 }
 form.addEventListener("input", updateForm);
 form.addEventListener("change", updateForm);
+payoutPanel.addEventListener("input", updateForm);
+payoutPanel.addEventListener("change", updateForm);
 window.addEventListener("focus", () => refresh());
 window.addEventListener("hashchange", acceptAccessLink);
 setInterval(() => { if (!document.hidden && !saving) refresh(); }, 12000);
