@@ -1135,6 +1135,33 @@ function recordLine(group, label, value, italic = false, tail = "") {
   group.append(line);
 }
 
+function renderSalePurchaseLines(group, entry) {
+  const pairCount = Math.max(entry.businessTypes.length, entry.outlets.length);
+  for (let index = 0; index < pairCount; index++) {
+    const name = entry.businessTypes[index];
+    if (name) {
+      const business = name.replace(/^ИП(?:[ .:]+|$)/i, "");
+      recordLine(group, "ИП", business || "ИП", true);
+    }
+    if (entry.outlets[index]) recordLine(group, "Торговая точка", entry.outlets[index], true);
+  }
+
+  const materials = entryMaterials(entry);
+  const allocations = entry.allocations ?? [];
+  const batches = new Map(allocations.map(batch => [batchKey(batch), batch]));
+  const materialOrder = [...new Set(materials.map(item => item.name))];
+  const rows = materialRowsForSale(materials, allocations);
+  rows.sort((a, b) => materialOrder.indexOf(a.name) - materialOrder.indexOf(b.name));
+  for (const { name, quantity, source } of rows) {
+    const batch = batches.get(source);
+    const from = batch ? " · из закупа " + dateLabel(batch.purchaseDate) : "";
+    recordLine(group, "Материал", name, true, " (" + quantityLabel(quantity) + ")" + from);
+  }
+  for (const batch of allocations.filter(item => !item.material)) {
+    recordLine(group, "Из закупа " + dateLabel(batch.purchaseDate), quantityLabel(batch.quantity));
+  }
+}
+
 function renderJournal() {
   let totalSales = 0;
   let totalCost = 0;
@@ -1177,18 +1204,7 @@ function renderJournal() {
     body.className = "record-body";
     const purchase = document.createElement("ul");
     purchase.className = "record-lines";
-    for (const name of entry.businessTypes) {
-      const business = /^ИП(?:[ .:]|$)/i.test(name) ? name.slice(2).replace(/^[ .:]+/, "") : name;
-      recordLine(purchase, "ИП", business || "ИП", true);
-    }
-    for (const name of entry.outlets) recordLine(purchase, "Торговая точка", name, true);
-    for (const {name, quantity} of entryMaterials(entry)) {
-      recordLine(purchase, "Материал", name, true, " (" + quantityLabel(quantity) + ")");
-    }
-    for (const batch of entry.allocations ?? []) {
-      recordLine(purchase, "Из закупа " + dateLabel(batch.purchaseDate),
-        (batch.material ? batch.material + " · " : "") + quantityLabel(batch.quantity));
-    }
+    renderSalePurchaseLines(purchase, entry);
     if (entry.adjustment) recordLine(purchase, "Поправка", money(entry.adjustment));
     recordLine(purchase, "Закуп", dateLabel(entry.purchaseDate));
     recordLine(purchase, "Сумма", money(entry.cost));
