@@ -83,6 +83,8 @@ select{appearance:none;padding-right:25px;background-image:linear-gradient(45deg
 .btn{border:1px solid transparent;border-radius:9px;padding:8px 14px;min-height:41px;font-weight:650;background:var(--soft);color:var(--accent)}
 .btn:hover{filter:brightness(.96)}
 .btn:disabled{opacity:.55;cursor:default}
+.btn.danger{background:#ffebed;border-color:#f1bac1;color:#a41b32}
+.btn.danger:hover:not(:disabled){background:#ffdadf}
 .primary{background:var(--accent);color:white}
 .message{margin-top:9px;color:var(--muted);font-size:.875rem}
 .message[data-error="true"]{color:#9e243b}
@@ -237,6 +239,7 @@ nav a{padding:6px 7px}
 <section class="card journal" id="journal" aria-labelledby="journalTitle">
 <div class="entry-head"><div><h2 id="journalTitle">Все записи</h2><p id="entryCount"></p></div><button class="btn" id="refresh" type="button">Обновить</button></div>
 <label class="archive-filter"><input type="checkbox" id="showArchive"> Показать архивные записи</label>
+<p class="message" id="recordMessage" role="status" hidden></p>
 <div class="entries" id="records"></div>
 <div class="actions"><button class="btn" id="share" type="button">Ссылка для партнёра</button></div>
 <label class="share-link" id="sharePanel" hidden>Ссылка для партнёра<input id="shareUrl" readonly></label>
@@ -368,6 +371,7 @@ let entries = [];
 let editing = null;
 let draftId = newId();
 let refreshRequest = null;
+const deletingRecords = new Set();
 let accessKey = "";
 let serverEntries = new Map();
 let saving = false;
@@ -625,17 +629,25 @@ function renderJournal() {
         " (" + money(payout.yurets + entry.cost) + " спред + сумма закупа)");
       body.append(sale);
     }
+    const actions = document.createElement("div");
+    actions.className = "actions";
     if (!entry.deleted) {
-      const actions = document.createElement("div");
-      actions.className = "actions";
       const edit = document.createElement("button");
       edit.type = "button";
       edit.className = "btn";
       edit.textContent = "Редактировать";
+      edit.disabled = deletingRecords.has(entry.id);
       edit.addEventListener("click", () => editRecord(entry));
       actions.append(edit);
-      body.append(actions);
     }
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn danger";
+    remove.textContent = "Удалить";
+    remove.disabled = deletingRecords.has(entry.id);
+    remove.addEventListener("click", () => deleteRecord(entry, actions));
+    actions.append(remove);
+    body.append(actions);
     record.append(heading, body);
     content.append(record);
   }
@@ -651,6 +663,50 @@ function renderJournal() {
     content.append(empty);
   }
   $("records").replaceChildren(content);
+}
+
+function showRecordMessage(message, error = false) {
+  const status = $("recordMessage");
+  status.textContent = message;
+  status.dataset.error = error;
+  status.hidden = !message;
+}
+
+async function deleteRecord(entry, actions) {
+  if (saving || deletingRecords.has(entry.id)) return;
+  const confirmation = entry.deleted
+    ? `Удалить запись «${entry.outlet}» из архива навсегда? Восстановить её не получится.`
+    : `Удалить запись «${entry.outlet}»? Она переместится в архив и исчезнет из итогов.`;
+  const draftWarning = editing?.id === entry.id ? "\nНесохранённые правки этой записи будут сброшены." : "";
+  if (!window.confirm(confirmation + draftWarning)) return;
+
+  deletingRecords.add(entry.id);
+  for (const button of actions.querySelectorAll("button")) button.disabled = true;
+  showRecordMessage("");
+  try {
+    const request = { id: entry.id, version: entry.version };
+    if (entry.deleted) request.permanent = true;
+    await api("DELETE", request);
+    if (editing?.id === entry.id) {
+      discardDraft();
+      resetForm();
+    }
+    if (entry.deleted) {
+      entries = entries.filter(record => record.id !== entry.id);
+    } else {
+      const currentVersion = serverEntries.get(entry.id)?.version;
+      if (currentVersion === undefined || currentVersion <= entry.version) serverEntries.delete(entry.id);
+      entries = entries.map(record => record.id === entry.id && record.version <= entry.version
+        ? { ...record, deleted: true, version: entry.version + 1 } : record);
+    }
+    showRecordMessage(entry.deleted ? "Запись удалена из архива." : "Запись перемещена в архив.");
+  } catch (error) {
+    showRecordMessage(error.message, true);
+  } finally {
+    deletingRecords.delete(entry.id);
+    renderJournal();
+    await refresh(true);
+  }
 }
 
 async function refresh(force = false) {
@@ -728,7 +784,7 @@ function resetForm() {
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
-  if (saving) return;
+  if (saving || (editing && deletingRecords.has(editing.id))) return;
   const saleText = fields.sale.value.trim();
   const entry = {
     id: editing?.id ?? draftId,
