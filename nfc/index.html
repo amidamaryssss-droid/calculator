@@ -39,6 +39,9 @@ h3{font-size:1.05rem;letter-spacing:-.02em}
 .metric:last-child{background:var(--soft);border-color:#e4d9ff}
 .metric span{font-size:.875rem;color:var(--muted)}
 .metric strong{font-size:clamp(1rem,3vw,1.55rem);line-height:1.25;letter-spacing:-.035em;overflow-wrap:anywhere}
+.margin-shares{display:flex;gap:8px 14px;flex-wrap:wrap}
+.margin-shares div{display:flex;align-items:baseline;gap:5px}
+.margin-shares strong{font-size:.875rem;letter-spacing:normal}
 .reference{margin-bottom:18px}
 details>summary{list-style:none}
 summary::-webkit-details-marker{display:none}
@@ -55,6 +58,13 @@ details[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
 label:not(.check){display:grid;gap:4px;color:var(--muted);font-size:.875rem;font-weight:600;min-width:0}
 input:not([type=checkbox]),select{border:1px solid #dcd5e8;border-radius:9px;background:#fcfbfe;color:var(--ink);height:43px;padding:6px 10px;width:100%;min-width:0;font-size:16px}
 input[type=date]{min-inline-size:0;max-inline-size:100%}
+.date-field{position:relative;display:grid;min-width:0}
+.date-field input[type=date]{position:absolute;inset:0;z-index:1;opacity:0;cursor:pointer}
+.date-field input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.date-face{height:43px;display:flex;align-items:center;justify-content:space-between;gap:5px;border:1px solid #dcd5e8;border-radius:9px;background:#fcfbfe;color:var(--ink);padding:6px 10px;font-size:1rem;font-weight:400}
+.date-face[data-empty]{color:#797185}
+.date-field:focus-within .date-face{outline:2px solid var(--accent);outline-offset:1px}
+.date-face::after{content:"";width:13px;height:13px;border:1.5px solid var(--muted);border-top-width:4px;border-radius:3px;flex:none}
 select{appearance:none;padding-right:25px;background-image:linear-gradient(45deg,transparent 50%,#665e77 50%),linear-gradient(135deg,#665e77 50%,transparent 50%);background-position:calc(100% - 14px) 18px,calc(100% - 9px) 18px;background-size:5px 5px;background-repeat:no-repeat}
 ::placeholder{color:#797185;opacity:1}
 .card.payout{margin-top:17px;padding:0;background:var(--dark);color:white;border-color:transparent}
@@ -109,6 +119,8 @@ main{padding-top:23px}
 nav a{padding:6px 7px}
 .intro{align-items:flex-start;flex-direction:column;gap:8px;margin-bottom:13px}
 .metrics{gap:7px;margin-bottom:11px}
+.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.metrics .metric:last-child{grid-column:1/-1}
 .metric{padding:10px 8px;border-radius:11px}
 .reference{margin-bottom:12px}
 .card{padding:14px}
@@ -122,6 +134,11 @@ nav a{padding:6px 7px}
 .share-link{margin-top:10px}
 .reference:last-child{margin:17px 0 0}
 .material-rows{display:grid;gap:12px}
+.name-list{min-width:0}
+.name-rows{display:grid;gap:6px}
+.name-row{display:flex;align-items:center;gap:5px}
+.name-control{width:30px;min-height:32px;padding:0;flex:none;border:1px solid var(--line);border-radius:7px;background:var(--soft);color:var(--accent);font-size:1rem;font-weight:650}
+.name-control:disabled{opacity:.55;cursor:default}
 .material-fields{display:grid;grid-template-columns:minmax(0,1fr) 108px auto;gap:8px;align-items:end}
 .material-fields:has([data-remove][hidden]){grid-template-columns:minmax(0,1fr) 108px}
 .add-material{margin-top:10px}
@@ -158,17 +175,26 @@ nav a{padding:6px 7px}
 <section class="metrics" aria-label="Итоги по всем записям">
 <div class="metric"><span>Продажи</span><strong id="totalSales">—</strong></div>
 <div class="metric"><span>Закупы</span><strong id="totalCost">—</strong></div>
-<div class="metric"><span>Чистая маржа</span><strong id="totalMargin">—</strong></div>
+<div class="metric"><span>Чистая маржа</span><strong id="totalMargin">—</strong><div class="margin-shares">
+<div><span aria-label="Иван">И</span><strong id="totalIvan">—</strong></div>
+<div><span aria-label="Юрец">Ю</span><strong id="totalYurets">—</strong></div>
+</div></div>
 </section>
 <form id="entry">
 <section class="card" aria-labelledby="entryTitle">
 <h2 id="entryTitle">Новая запись</h2>
 <p>Можно сохранить закуп и внести продажу позже.</p>
 <div class="group"><h3>Закуп</h3><div class="fields">
-<label>Дата закупа<input name="purchaseDate" type="text" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10" autocomplete="off" required></label>
+<label>Дата закупа<span class="date-field"><input name="purchaseDate" type="date" min="1000-01-01" max="9999-12-31" required><span class="date-face" aria-hidden="true"></span></span></label>
 <label>Сумма закупа, ₽<input name="cost" type="text" inputmode="decimal" placeholder="0,00" required maxlength="18"></label>
-<label>Тип предприятия<input name="business" placeholder="ИП..." required maxlength="60"></label>
-<label>Торговая точка<input name="outlet" placeholder="Название" required maxlength="120"></label>
+<div class="name-list" data-name-list="business">
+<label for="business">Тип предприятия</label>
+<div class="name-rows"><div class="name-row"><input id="business" name="business" placeholder="ИП..." required maxlength="60"><button class="name-control" type="button" data-add-name aria-label="Добавить тип предприятия">+</button></div></div>
+</div>
+<div class="name-list" data-name-list="outlet">
+<label for="outlet">Торговая точка</label>
+<div class="name-rows"><div class="name-row"><input id="outlet" name="outlet" placeholder="Название" required maxlength="200"><button class="name-control" type="button" data-add-name aria-label="Добавить торговую точку">+</button></div></div>
+</div>
 <div class="wide">
   <div id="materialRows" class="material-rows"></div>
   <button type="button" class="btn add-material" id="addMaterial">+ Добавить материал</button>
@@ -196,7 +222,7 @@ nav a{padding:6px 7px}
 </template>
 </div></div>
 <div class="group"><h3>Продажа</h3><div class="fields">
-<label>Дата продажи<input name="saleDate" type="text" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" maxlength="10" autocomplete="off"></label>
+<label>Дата продажи<span class="date-field"><input name="saleDate" type="date" min="1000-01-01" max="9999-12-31"><span class="date-face" aria-hidden="true"></span></span></label>
 <label>Сумма продажи, ₽<input name="sale" type="text" inputmode="decimal" placeholder="0,00" maxlength="18"></label>
 <label>Кто продал<select name="seller"><option value="ivan">Иван</option><option value="yurets">Юрец</option></select></label>
 </div></div>
@@ -278,7 +304,7 @@ function validRecord(entry) {
   const nonempty = value => typeof value === "string" && value.trim().length > 0 && value.length <= 120;
   return entry && typeof entry.id === "string" && /^[a-z0-9-]{16,50}$/.test(entry.id) &&
     validDate(entry.purchaseDate) && amount(entry.cost) &&
-    [entry.business, entry.outlet].every(nonempty) &&
+    validNames(entry.businessTypes, 60) && validNames(entry.outlets, 200) &&
     entry.materials.length >= 1 && entry.materials.length <= materialLimit &&
     entry.materials.every(({name, quantity}) => nonempty(name) &&
       Number.isInteger(quantity) && quantity >= 1 && quantity <= 100000) &&
@@ -302,6 +328,14 @@ const russianToday = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "Asia/Yekaterinburg", day: "2-digit", month: "2-digit", year: "numeric"
 });
 
+function updateDateFaces() {
+  for (const date of [fields.purchaseDate, fields.saleDate]) {
+    const face = date.nextElementSibling;
+    face.textContent = date.value ? dateLabel(date.value) : "ДД.ММ.ГГГГ";
+    face.toggleAttribute("data-empty", !date.value);
+  }
+}
+
 function parseDate(value) {
   const text = value.trim();
   if (validDate(text)) return text;
@@ -313,8 +347,60 @@ function parseDate(value) {
 }
 
 const materialLimit = 30;
+const nameLimit = 30;
+const nameLists = Array.from(form.querySelectorAll("[data-name-list]"));
 const materialRows = $("materialRows");
 let nextMaterialId = 0;
+
+function validNames(values, maxLength) {
+  return values.length >= 1 && values.length <= nameLimit &&
+    values.every(value => value.length > 0 && value.length <= maxLength);
+}
+
+function syncNameControls(group) {
+  const rows = group.querySelector(".name-rows");
+  group.querySelector("[data-add-name]").disabled = saving || rows.childElementCount >= nameLimit;
+  for (const control of rows.querySelectorAll(".name-row:not(:first-child) input, [data-remove-name]")) {
+    control.disabled = saving;
+  }
+}
+
+function appendName(group, value = "") {
+  const field = fields[group.dataset.nameList];
+  const title = group.querySelector("label").textContent;
+  const row = document.createElement("div");
+  row.className = "name-row";
+  const input = document.createElement("input");
+  input.placeholder = field.placeholder;
+  input.maxLength = field.maxLength;
+  input.required = true;
+  input.value = value;
+  input.setAttribute("aria-label", title + " (дополнительное поле)");
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "name-control";
+  remove.dataset.removeName = "";
+  remove.textContent = "×";
+  remove.setAttribute("aria-label", "Убрать дополнительное поле: " + title);
+  row.append(input, remove);
+  group.querySelector(".name-rows").append(row);
+  syncNameControls(group);
+  return input;
+}
+
+function readNameList(field) {
+  const group = fields[field].closest("[data-name-list]");
+  return Array.from(group.querySelectorAll("input"), input => input.value.trim());
+}
+
+function setNameList(field, values = []) {
+  const input = fields[field];
+  const group = input.closest("[data-name-list]");
+  for (const row of group.querySelectorAll(".name-row:not(:first-child)")) row.remove();
+  input.value = values[0] ?? "";
+  for (const value of values.slice(1, nameLimit)) appendName(group, value);
+  syncNameControls(group);
+}
 
 function entryMaterials(entry) {
   return entry.materials?.length ? entry.materials : [{ name: entry.material, quantity: entry.quantity ?? 1 }];
@@ -382,7 +468,7 @@ const draftStorageKey = "nfc-journal-draft-v1";
 const draftFields = ["purchaseDate", "cost", "business", "outlet", "saleDate", "sale", "seller"];
 
 function today() {
-  return russianToday.format(new Date());
+  return parseDate(russianToday.format(new Date()));
 }
 
 function showMessage(message, error = false) {
@@ -403,7 +489,8 @@ function showDraftMessage(message) {
 
 function rememberDraft() {
   const values = Object.fromEntries(draftFields.map(name => [name, fields[name].value]));
-  const draft = { id: draftId, values, materials: readMaterials(), calcMode: $("calcMode").value, returnCost: fields.returnCost.checked,
+  const draft = { id: draftId, values, businessTypes: readNameList("business"), outlets: readNameList("outlet"),
+    materials: readMaterials(), calcMode: $("calcMode").value, returnCost: fields.returnCost.checked,
     editing: editing ? { id: editing.id, version: editing.version } : null };
   try {
     localStorage.setItem(draftStorageKey, JSON.stringify(draft));
@@ -422,9 +509,13 @@ function restoreDraft() {
     for (const name of draftFields) {
       const value = draft.values[name];
       if (typeof value !== "string") continue;
-      if (name === "purchaseDate" || name === "saleDate") fields[name].value = dateLabel(value);
+      if (name === "purchaseDate" || name === "saleDate") fields[name].value = parseDate(value);
       else fields[name].value = value;
     }
+    setNameList("business", Array.isArray(draft.businessTypes) && draft.businessTypes.length
+      ? draft.businessTypes : [fields.business.value]);
+    setNameList("outlet", Array.isArray(draft.outlets) && draft.outlets.length
+      ? draft.outlets : [fields.outlet.value]);
     if (!Object.hasOwn(names, fields.seller.value)) fields.seller.value = "ivan";
     setMaterials(Array.isArray(draft.materials) && draft.materials.length
       ? draft.materials.slice(0, materialLimit)
@@ -511,7 +602,8 @@ async function api(method, body) {
 function journalEntry(record) {
   return {
     ...record,
-    business: record.businessType,
+    businessTypes: record.businessTypes ?? [record.businessType],
+    outlets: record.outlets ?? [record.outlet],
     sale: record.revenue,
     seller: record.seller === "Юрец" ? "yurets" : "ivan"
   };
@@ -527,8 +619,10 @@ async function saveEntry(entry) {
   const payload = {
     purchaseDate: entry.purchaseDate,
     cost: entry.cost,
-    businessType: entry.business,
-    outlet: entry.outlet,
+    businessType: entry.businessTypes[0],
+    businessTypes: entry.businessTypes,
+    outlet: entry.outlets[0],
+    outlets: entry.outlets,
     materials: entry.materials,
     material: entry.materials[0].name,
     quantity: entry.materials[0].quantity,
@@ -546,6 +640,7 @@ async function saveEntry(entry) {
 }
 
 function updatePayout() {
+  updateDateFaces();
   const manual = $("calcMode").value === "manual";
   $("manualFields").hidden = !manual;
   const revenue = parseMoney(manual ? $("manualSale").value : fields.sale.value);
@@ -576,6 +671,8 @@ function renderJournal() {
   let totalSales = 0;
   let totalCost = 0;
   let totalMargin = 0;
+  let totalIvan = 0;
+  let totalYurets = 0;
   const open = new Set(Array.from($("records").querySelectorAll("details[open]"), element => element.dataset.id));
   const content = document.createDocumentFragment();
   const showArchive = $("showArchive").checked;
@@ -584,7 +681,10 @@ function renderJournal() {
     totalCost += entry.cost;
     if (entry.sale !== null) {
       totalSales += entry.sale;
-      totalMargin += entry.sale - entry.cost;
+      const { margin, ivan, yurets } = splitPayout(entry.sale, entry.cost, entry.seller, false);
+      totalMargin += margin;
+      totalIvan += ivan;
+      totalYurets += yurets;
     }
   }
 
@@ -597,7 +697,7 @@ function renderJournal() {
     const title = document.createElement("span");
     title.className = "record-title";
     const outlet = document.createElement("strong");
-    outlet.textContent = entry.outlet;
+    outlet.textContent = entry.outlets.join(" · ");
     const date = document.createElement("small");
     date.textContent = entry.saleDate ? dateLabel(entry.saleDate) + " · " + names[entry.seller] : dateLabel(entry.purchaseDate) + " · Ожидает продажи";
     title.append(outlet, date);
@@ -609,9 +709,11 @@ function renderJournal() {
     body.className = "record-body";
     const purchase = document.createElement("ul");
     purchase.className = "record-lines";
-    const business = /^ИП(?:[ .:]|$)/i.test(entry.business) ? entry.business.slice(2).replace(/^[ .:]+/, "") : entry.business;
-    recordLine(purchase, "ИП", business || "ИП", true);
-    recordLine(purchase, "Торговая точка", entry.outlet, true);
+    for (const name of entry.businessTypes) {
+      const business = /^ИП(?:[ .:]|$)/i.test(name) ? name.slice(2).replace(/^[ .:]+/, "") : name;
+      recordLine(purchase, "ИП", business || "ИП", true);
+    }
+    for (const name of entry.outlets) recordLine(purchase, "Торговая точка", name, true);
     for (const {name, quantity} of entryMaterials(entry)) {
       recordLine(purchase, "Материал", name, true, " (" + quantityLabel(quantity) + ")");
     }
@@ -655,6 +757,8 @@ function renderJournal() {
   $("totalSales").textContent = hasLoadedJournal ? money(totalSales) : "—";
   $("totalCost").textContent = hasLoadedJournal ? money(totalCost) : "—";
   $("totalMargin").textContent = hasLoadedJournal ? money(totalMargin) : "—";
+  $("totalIvan").textContent = hasLoadedJournal ? money(totalIvan) : "—";
+  $("totalYurets").textContent = hasLoadedJournal ? money(totalYurets) : "—";
   $("entryCount").textContent = visibleEntries.length ? "Записей: " + visibleEntries.length : "";
   if (!visibleEntries.length) {
     const empty = document.createElement("p");
@@ -752,12 +856,12 @@ function editRecord(entry) {
   if (!$("cancel").hidden && editing?.id !== entry.id &&
       !window.confirm("Открыть другую запись? Текущий черновик будет заменён.")) return;
   editing = entry;
-  fields.purchaseDate.value = dateLabel(entry.purchaseDate);
+  fields.purchaseDate.value = entry.purchaseDate;
   fields.cost.value = (entry.cost / 100).toString().replace(".", ",");
-  fields.business.value = entry.business;
-  fields.outlet.value = entry.outlet;
+  setNameList("business", entry.businessTypes);
+  setNameList("outlet", entry.outlets);
   setMaterials(entryMaterials(entry));
-  fields.saleDate.value = dateLabel(entry.saleDate);
+  fields.saleDate.value = entry.saleDate;
   fields.sale.value = entry.sale === null ? "" : (entry.sale / 100).toString().replace(".", ",");
   fields.seller.value = entry.seller;
   fields.returnCost.checked = entry.returnCost;
@@ -774,6 +878,8 @@ function editRecord(entry) {
 
 function resetForm() {
   form.reset();
+  setNameList("business");
+  setNameList("outlet");
   setMaterials();
   fields.purchaseDate.value = today();
   draftId = newId();
@@ -792,8 +898,8 @@ form.addEventListener("submit", async event => {
     version: editing?.version ?? 0,
     purchaseDate: parseDate(fields.purchaseDate.value),
     cost: parseMoney(fields.cost.value),
-    business: fields.business.value.trim(),
-    outlet: fields.outlet.value.trim(),
+    businessTypes: readNameList("business"),
+    outlets: readNameList("outlet"),
     materials: readMaterials().map(({name, quantity}) => ({ name, quantity: Number(quantity) })),
     saleDate: parseDate(fields.saleDate.value),
     sale: saleText ? parseMoney(saleText) : null,
@@ -804,7 +910,7 @@ form.addEventListener("submit", async event => {
     showMessage("Проверьте суммы. Введите число с точностью до двух знаков после запятой.", true);
     return;
   }
-  if (!entry.purchaseDate || (fields.saleDate.value.trim() && !entry.saleDate)) {
+  if (!entry.purchaseDate || fields.saleDate.validity.badInput || (fields.saleDate.value && !entry.saleDate)) {
     showMessage("Проверь даты. Формат ДД.ММ.ГГГГ, например 25.03.2007.", true);
     return;
   }
@@ -820,6 +926,7 @@ form.addEventListener("submit", async event => {
   saving = true;
   for (const element of [...draftFields.map(name => fields[name]), fields.returnCost]) element.disabled = true;
   syncMaterialControls();
+  for (const group of nameLists) syncNameControls(group);
   $("save").disabled = true;
   $("cancel").disabled = true;
   try {
@@ -838,6 +945,7 @@ form.addEventListener("submit", async event => {
     saving = false;
     for (const element of [...draftFields.map(name => fields[name]), fields.returnCost]) element.disabled = false;
     syncMaterialControls();
+    for (const group of nameLists) syncNameControls(group);
     $("save").disabled = false;
     $("cancel").disabled = false;
   }
@@ -846,6 +954,25 @@ form.addEventListener("submit", async event => {
 $("cancel").addEventListener("click", () => { discardDraft(); resetForm(); showMessage(""); });
 $("refresh").addEventListener("click", () => refresh(true));
 $("showArchive").addEventListener("change", renderJournal);
+for (const group of nameLists) {
+  group.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (saving || !button || button.disabled) return;
+    if (button.hasAttribute("data-add-name")) {
+      appendName(group).focus();
+    } else {
+      button.closest(".name-row").remove();
+      syncNameControls(group);
+      group.querySelector("[data-add-name]").focus();
+    }
+    updateForm({ target: group });
+  });
+}
+for (const date of [fields.purchaseDate, fields.saleDate]) {
+  date.addEventListener("click", () => {
+    try { date.showPicker?.(); } catch {}
+  });
+}
 $("addMaterial").addEventListener("click", () => {
   if (saving || materialRows.childElementCount >= materialLimit) return;
   const select = appendMaterial();
@@ -873,11 +1000,8 @@ function updateForm(event) {
   updatePayout();
   const materialChanged = materialRows.contains(event.target);
   if (materialChanged) syncMaterialControls();
-  if (event.target === fields.purchaseDate || event.target === fields.saleDate) {
-    const value = event.target.value;
-    if (/^\d{8}$/.test(value)) event.target.value = value.replace(/^(\d{2})(\d{2})(\d{4})$/, "$1.$2.$3");
-  }
-  if (materialChanged || draftFields.includes(event.target.name) || event.target === fields.returnCost || event.target.id === "calcMode") {
+  if (materialChanged || event.target.closest?.("[data-name-list]") || draftFields.includes(event.target.name) ||
+      event.target === fields.returnCost || event.target.id === "calcMode") {
     if (rememberDraft()) {
       $("cancel").hidden = false;
       $("cancel").textContent = editing ? "Отменить правку" : "Сбросить черновик";
